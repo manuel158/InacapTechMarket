@@ -522,7 +522,7 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
-            <details className="card admin-section mb-4" name="admin-sections">
+            <details className="card admin-section mb-4">
               <summary className="card-header admin-section-header admin-section-summary">
                 <span className="h4 mb-0" role="heading" aria-level="2">Reporte de Categorías</span>
                 <span className="badge admin-section-count">
@@ -555,7 +555,7 @@ export default function AdminPage() {
                 {!Object.keys(categoryCounts).length && <p className="mb-0">Sin productos registrados.</p>}
               </div>
             </details>
-            <details className="card admin-section mb-4" name="admin-sections">
+            <details className="card admin-section mb-4">
               <summary className="card-header admin-section-header admin-section-summary">
                 <span className="h4 mb-0" role="heading" aria-level="2">Usuarios</span>
                 <span className="badge admin-section-count">
@@ -641,7 +641,6 @@ export default function AdminPage() {
             </details>
             <details
               className="card admin-section mb-4"
-              name="admin-sections"
               id="admin-publicaciones"
               ref={publicationsRef}
               open={publicationsOpen}

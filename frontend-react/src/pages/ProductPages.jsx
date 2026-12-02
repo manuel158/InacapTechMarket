@@ -671,7 +671,7 @@ export function MyListingsPage() {
 
   return (
     <SiteLayout>
-      <main className="container mt-4">
+      <main className="container mt-4 pb-5">
         <div className="d-flex justify-content-between align-items-center mb-4">
           <h1 className="mb-0">Mis Publicaciones</h1>
           <Link className="btn btn-primary" to="/publicar">Crear publicación</Link>
