@@ -66,6 +66,9 @@ function SiteFooter({ user }) {
           </p>
           <small>Hecho para la comunidad INACAP · Valdivia, Chile</small>
         </div>
+        <div className="footer-inacap-download">
+          <AndroidDownloadLink className="footer-apk-link" />
+        </div>
         <nav className="footer-inacap-links" aria-label="Enlaces del pie de página">
           <div>
             <h2>Explora</h2>
@@ -77,7 +80,6 @@ function SiteFooter({ user }) {
             <h2>Participa</h2>
             {user && <Link to="/mensajes">Conversaciones</Link>}
             {user && <Link to="/perfil">Mi perfil</Link>}
-            <AndroidDownloadLink className="footer-apk-link" />
             <Link to={user ? '/publicar' : '/registro'}>
               {user ? 'Crear publicación' : 'Crear una cuenta'}
             </Link>

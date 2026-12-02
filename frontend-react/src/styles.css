@@ -384,8 +384,15 @@ h1 {
 
 .footer-inacap-content {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
-  gap: 2rem 4rem;
+  grid-template-columns: minmax(0, 1.15fr) minmax(180px, 0.65fr) minmax(0, 1.35fr);
+  gap: 2rem 2.5rem;
+}
+
+.footer-inacap-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
 }
 
 .footer-inacap-about .navbar-brand {
@@ -1858,6 +1865,27 @@ details.admin-section:not([open]) > .card-body {
   }
 }
 
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .footer-inacap-content {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+
+  .footer-inacap-about,
+  .footer-inacap-download {
+    grid-column: 1;
+    justify-content: flex-start;
+  }
+
+  .footer-inacap-links {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .footer-inacap-bottom {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 480px) {
   .footer-inacap-bottom {
     flex-direction: column;
@@ -3214,6 +3242,7 @@ a:hover {
   display: inline-flex;
   align-items: center;
   width: fit-content;
+  max-width: 100%;
   padding: 0.55rem 0.75rem;
   border: 1px solid rgb(255 255 255 / 42%);
   border-radius: 0.6rem;
