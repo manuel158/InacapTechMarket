@@ -15,9 +15,31 @@ function SiteBrand() {
   );
 }
 
-function BrandReloadLink({ className }) {
+function BrandLink({ className, user }) {
+  if (!user) {
+    return (
+      <Link className={className} to="/">
+        <SiteBrand />
+      </Link>
+    );
+  }
+
   return (
-    <a className={className} href={window.location.href}>
+    <a
+      className={className}
+      href={window.location.href}
+      onClick={event => {
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) return;
+        event.preventDefault();
+        window.location.reload();
+      }}
+    >
       <SiteBrand />
     </a>
   );
@@ -38,7 +60,7 @@ function SiteFooter({ user }) {
     <footer className="footer-inacap">
       <div className="container footer-inacap-content">
         <div className="footer-inacap-about">
-          <BrandReloadLink className="navbar-brand fw-bold" />
+          <BrandLink className="navbar-brand fw-bold" user={user} />
           <p>
             Un espacio para compartir, intercambiar y conectar con la comunidad educativa.
           </p>
@@ -203,7 +225,7 @@ export function SiteLayout({ children }) {
     <div className="site-layout">
       <nav className="navbar navbar-expand-xxl navbar-dark navbar-inacap shadow">
         <div className="container">
-          <BrandReloadLink className="navbar-brand fw-bold" />
+          <BrandLink className="navbar-brand fw-bold" user={user} />
           <button
             className="navbar-toggler"
             type="button"
@@ -289,7 +311,7 @@ export function AuthLayout({ children }) {
     <div className="site-layout">
       <nav className="navbar navbar-dark navbar-inacap navbar-auth shadow">
         <div className="container">
-          <BrandReloadLink className="navbar-brand fw-bold" />
+          <BrandLink className="navbar-brand fw-bold" user={user} />
           <Link className="nav-link navbar-publications-link" to="/productos">Publicaciones</Link>
         </div>
       </nav>

@@ -2,6 +2,10 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;
@@ -3230,5 +3234,11 @@ a:hover {
   .footer-apk-link,
   .products-apk-link {
     width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  body {
+    min-width: 0;
   }
 }
