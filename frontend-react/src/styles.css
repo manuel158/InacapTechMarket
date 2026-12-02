@@ -641,6 +641,50 @@ details.admin-section:not([open]) > .card-body {
   outline-offset: -0.3rem;
 }
 
+.admin-section-count {
+  margin-left: auto;
+  background: #e8e4f5;
+  color: var(--color-secundario);
+  font-weight: 600;
+}
+
+.admin-category-report {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-category-report-row {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.admin-category-report-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-category-report-label > span {
+  color: var(--color-texto-suave);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.admin-category-report-track {
+  height: 0.65rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eeedf3;
+}
+
+.admin-category-report-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-principal), #8975c7);
+}
+
 .admin-list-row {
   border-color: var(--color-borde) !important;
 }
@@ -699,13 +743,49 @@ details.admin-section:not([open]) > .card-body {
 .admin-product-filter {
   display: flex;
   flex-direction: column;
-  max-width: 22rem;
+}
+
+.admin-product-filter-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.admin-product-filter-controls > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 14rem;
 }
 
 .admin-product-filter .form-select {
-  min-width: 15rem;
-  max-width: 18rem;
+  min-width: 14rem;
+  max-width: 22rem;
   font-size: 0.9rem;
+}
+
+.admin-filter-clear {
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.admin-filter-clear:hover:not(:disabled) {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+
+.admin-filter-clear:focus-visible {
+  outline: 0.2rem solid var(--color-principal);
+  outline-offset: 0.15rem;
+}
+
+.admin-filter-clear:disabled {
+  cursor: default;
+  opacity: 0.55;
 }
 
 .admin-product-filter-count {
@@ -1112,14 +1192,34 @@ details.admin-section:not([open]) > .card-body {
 }
 
 @media (max-width: 767.98px) {
-  .admin-product-filter {
-    max-width: none;
+  .admin-product-filter-controls,
+  .admin-product-filter-controls > div {
+    width: 100%;
+  }
+
+  .admin-product-filter-controls > div {
+    min-width: 0;
   }
 
   .admin-product-filter .form-select {
     width: 100%;
     min-width: 0;
-    max-width: 22rem;
+    max-width: none;
+  }
+
+  .admin-product-filter-controls .admin-filter-clear {
+    align-self: flex-start;
+  }
+
+  .admin-category-report-label {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .admin-section-count {
+    margin-left: 0;
+    margin-right: auto;
   }
 
   .admin-user-row,

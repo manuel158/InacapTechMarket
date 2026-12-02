@@ -280,6 +280,10 @@ export default function AdminPage() {
   );
   const [report, setReport] = useState(null);
   const [publicationStatusFilter, setPublicationStatusFilter] = useState('todas');
+  const [publicationCategoryFilter, setPublicationCategoryFilter] = useState('');
+  const [userRoleFilter, setUserRoleFilter] = useState('todos');
+  const [userStatusFilter, setUserStatusFilter] = useState('todos');
+  const [userSearch, setUserSearch] = useState('');
 
   async function load() {
     setError('');
@@ -419,10 +423,35 @@ export default function AdminPage() {
     result[categoria] = (result[categoria] || 0) + 1;
     return result;
   }, {});
-  const filteredProducts = publicationStatusFilter === 'todas'
-    ? products
-    : products.filter(product => getPublicationStatus(product) === publicationStatusFilter);
+  const sortedCategoryCounts = Object.entries(categoryCounts)
+    .sort(([leftName, leftCount], [rightName, rightCount]) =>
+      rightCount - leftCount || leftName.localeCompare(rightName, 'es')
+    );
+  const filteredProducts = publicationCategoryFilter
+    ? products.filter(product =>
+      getProductCategory(product).categoria === publicationCategoryFilter &&
+      (publicationStatusFilter === 'todas' ||
+        getPublicationStatus(product) === publicationStatusFilter)
+    )
+    : [];
+  const normalizedUserSearch = userSearch.trim().toLocaleLowerCase('es-CL');
+  const filteredUsers = users.filter(user => {
+    const matchesRole = userRoleFilter === 'todos' || user.rol === userRoleFilter;
+    const isActive = user.activo !== false;
+    const matchesStatus = userStatusFilter === 'todos' ||
+      (userStatusFilter === 'activos' ? isActive : !isActive);
+    const matchesSearch = !normalizedUserSearch ||
+      `${user.nombre || ''} ${user.correo || ''}`
+        .toLocaleLowerCase('es-CL')
+        .includes(normalizedUserSearch);
+    return matchesRole && matchesStatus && matchesSearch;
+  });
   const adminCount = users.filter(user => user.rol === 'admin').length;
+  const hasPublicationFilters = publicationCategoryFilter || publicationStatusFilter !== 'todas';
+  const clearPublicationFilters = () => {
+    setPublicationCategoryFilter('');
+    setPublicationStatusFilter('todas');
+  };
 
   return (
     <SiteLayout>
@@ -493,25 +522,94 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
-            <details className="card admin-section mb-4">
+            <details className="card admin-section mb-4" name="admin-sections">
               <summary className="card-header admin-section-header admin-section-summary">
                 <span className="h4 mb-0" role="heading" aria-level="2">Reporte de Categorías</span>
+                <span className="badge admin-section-count">
+                  {products.length.toLocaleString('es-CL')} {products.length === 1 ? 'publicación' : 'publicaciones'}
+                </span>
               </summary>
               <div className="card-body">
-                {Object.entries(categoryCounts).map(([category, count]) => (
-                  <div className="d-flex justify-content-between align-items-center admin-list-row border-bottom py-2" key={category}>
-                    <strong>{category}</strong><span className="admin-category-count">{count}</span>
+                {sortedCategoryCounts.length > 0 && (
+                  <div className="admin-category-report" aria-label="Publicaciones por categoría">
+                    {sortedCategoryCounts.map(([category, count]) => {
+                      const percentage = products.length ? (count / products.length) * 100 : 0;
+                      return (
+                        <div className="admin-category-report-row" key={category}>
+                          <div className="admin-category-report-label">
+                            <strong>{category}</strong>
+                            <span>{count.toLocaleString('es-CL')} · {formatPercent(count, products.length)}</span>
+                          </div>
+                          <div
+                            className="admin-category-report-track"
+                            role="img"
+                            aria-label={`${category}: ${count} publicaciones, ${formatPercent(count, products.length)}`}
+                          >
+                            <span style={{ width: `${percentage}%` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                ))}
+                )}
                 {!Object.keys(categoryCounts).length && <p className="mb-0">Sin productos registrados.</p>}
               </div>
             </details>
-            <details className="card admin-section mb-4">
+            <details className="card admin-section mb-4" name="admin-sections">
               <summary className="card-header admin-section-header admin-section-summary">
                 <span className="h4 mb-0" role="heading" aria-level="2">Usuarios</span>
+                <span className="badge admin-section-count">
+                  {users.length.toLocaleString('es-CL')} {users.length === 1 ? 'usuario' : 'usuarios'}
+                </span>
               </summary>
               <div className="card-body">
-                {users.map(user => (
+                {users.length > 0 && (
+                  <div className="admin-user-filters row g-2 mb-3">
+                    <div className="col-sm-6 col-lg-3">
+                      <label className="form-label mb-1" htmlFor="admin-user-role-filter">Rol</label>
+                      <select
+                        className="form-select"
+                        id="admin-user-role-filter"
+                        value={userRoleFilter}
+                        onChange={event => setUserRoleFilter(event.target.value)}
+                      >
+                        <option value="todos">Todos los roles</option>
+                        <option value="admin">Administrador</option>
+                        <option value="usuario">Usuario</option>
+                      </select>
+                    </div>
+                    <div className="col-sm-6 col-lg-3">
+                      <label className="form-label mb-1" htmlFor="admin-user-status-filter">Estado de cuenta</label>
+                      <select
+                        className="form-select"
+                        id="admin-user-status-filter"
+                        value={userStatusFilter}
+                        onChange={event => setUserStatusFilter(event.target.value)}
+                      >
+                        <option value="todos">Todos los estados</option>
+                        <option value="activos">Activos</option>
+                        <option value="inactivos">Inactivos</option>
+                      </select>
+                    </div>
+                    <div className="col-lg-6">
+                      <label className="form-label mb-1" htmlFor="admin-user-search">Buscar usuario</label>
+                      <input
+                        className="form-control"
+                        id="admin-user-search"
+                        type="search"
+                        placeholder="Nombre o correo"
+                        value={userSearch}
+                        onChange={event => setUserSearch(event.target.value)}
+                      />
+                    </div>
+                    <div className="col-12">
+                      <small className="text-muted" role="status">
+                        {filteredUsers.length} {filteredUsers.length === 1 ? 'usuario' : 'usuarios'}
+                      </small>
+                    </div>
+                  </div>
+                )}
+                {filteredUsers.map(user => (
                   <div className="d-flex justify-content-between align-items-center admin-user-row admin-list-row border-bottom py-2 gap-3" key={user._id}>
                     <div className="admin-user-details">
                       <strong>{user.nombre}</strong><br />
@@ -536,10 +634,14 @@ export default function AdminPage() {
                   </div>
                 ))}
                 {!users.length && <p className="mb-0">No hay usuarios.</p>}
+                {users.length > 0 && !filteredUsers.length && (
+                  <p className="mb-0">No hay usuarios que coincidan con los filtros seleccionados.</p>
+                )}
               </div>
             </details>
             <details
               className="card admin-section mb-4"
+              name="admin-sections"
               id="admin-publicaciones"
               ref={publicationsRef}
               open={publicationsOpen}
@@ -555,29 +657,62 @@ export default function AdminPage() {
             >
               <summary className="card-header admin-section-header admin-section-summary">
                 <span className="h4 mb-0" role="heading" aria-level="2">Publicaciones</span>
+                <span className="badge admin-section-count">
+                  {products.length.toLocaleString('es-CL')} {products.length === 1 ? 'publicación' : 'publicaciones'}
+                </span>
               </summary>
               <div className="card-body">
                 {products.length > 0 && (
                   <div className="admin-product-filter mb-3">
-                    <label htmlFor="admin-publication-status-filter" className="form-label mb-1">
-                      Filtrar por estado
-                    </label>
-                    <div className="d-flex align-items-center gap-2 flex-wrap">
-                      <select
-                        id="admin-publication-status-filter"
-                        className="form-select"
-                        value={publicationStatusFilter}
-                        onChange={event => setPublicationStatusFilter(event.target.value)}
+                    <div className="admin-product-filter-controls">
+                      <div>
+                        <label htmlFor="admin-publication-category-filter" className="form-label mb-1">
+                          Filtrar por categoría
+                        </label>
+                        <select
+                          id="admin-publication-category-filter"
+                          className="form-select"
+                          value={publicationCategoryFilter}
+                          onChange={event => setPublicationCategoryFilter(event.target.value)}
+                        >
+                          <option value="">Elegir categoría</option>
+                          {sortedCategoryCounts.map(([category]) => (
+                            <option key={category} value={category}>{category}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor="admin-publication-status-filter" className="form-label mb-1">
+                          Estado (opcional)
+                        </label>
+                        <select
+                          id="admin-publication-status-filter"
+                          className="form-select"
+                          value={publicationStatusFilter}
+                          onChange={event => setPublicationStatusFilter(event.target.value)}
+                        >
+                          <option value="todas">Cualquier estado</option>
+                          {publicationStatuses.map(status => (
+                            <option key={status} value={status}>
+                              {getPublicationStatusLabel({ estado: status })}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <button
+                        className="btn admin-filter-clear"
+                        type="button"
+                        onClick={clearPublicationFilters}
+                        disabled={!hasPublicationFilters}
                       >
-                        <option value="todas">Todas</option>
-                        {publicationStatuses.map(status => (
-                          <option key={status} value={status}>
-                            {getPublicationStatusLabel({ estado: status })}
-                          </option>
-                        ))}
-                      </select>
+                        Limpiar filtros
+                      </button>
+                    </div>
+                    <div className="d-flex align-items-center gap-2 flex-wrap mt-2">
                       <span className="small text-muted admin-product-filter-count">
-                        {filteredProducts.length} {filteredProducts.length === 1 ? 'publicación' : 'publicaciones'}
+                        {publicationCategoryFilter
+                          ? `${filteredProducts.length} ${filteredProducts.length === 1 ? 'publicación' : 'publicaciones'}`
+                          : 'Elige una categoría para ver sus publicaciones.'}
                       </span>
                     </div>
                   </div>
@@ -651,8 +786,8 @@ export default function AdminPage() {
                   </div>
                 ))}
                 {!products.length && <p className="mb-0">No hay publicaciones.</p>}
-                {products.length > 0 && !filteredProducts.length && (
-                  <p className="mb-0">No hay publicaciones con este estado.</p>
+                {products.length > 0 && publicationCategoryFilter && !filteredProducts.length && (
+                  <p className="mb-0">No hay publicaciones que coincidan con los filtros seleccionados.</p>
                 )}
               </div>
             </details>
