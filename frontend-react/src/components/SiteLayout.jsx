@@ -1,9 +1,28 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../app/AuthContext.jsx';
+import { useTheme } from '../app/ThemeContext.jsx';
 import { apiRequest } from '../services/api.js';
 import { socketUrl } from '../services/platform.js';
 import { createAuthenticatedSocket } from '../services/socket.js';
+
+function ThemeToggle() {
+  const { theme, toggleTheme } = useTheme();
+  const nextTheme = theme === 'light' ? 'oscuro' : 'claro';
+
+  return (
+    <button
+      className="theme-toggle"
+      type="button"
+      onClick={toggleTheme}
+      aria-label={`Cambiar a tema ${nextTheme}`}
+      aria-pressed={theme === 'dark'}
+      title={`Cambiar a tema ${nextTheme}`}
+    >
+      {theme === 'light' ? 'Oscuro' : 'Claro'}
+    </button>
+  );
+}
 
 function SiteBrand() {
   return (
@@ -282,6 +301,7 @@ export function SiteLayout({ children }) {
             {user && logoutError && (
               <span className="small text-warning ms-lg-2" role="alert">{logoutError}</span>
             )}
+            <ThemeToggle />
             <div className="d-flex align-items-center gap-2">
               {user ? (
                 <>
@@ -315,6 +335,7 @@ export function AuthLayout({ children }) {
         <div className="container">
           <BrandLink className="navbar-brand fw-bold" user={user} />
           <Link className="nav-link navbar-publications-link" to="/productos">Publicaciones</Link>
+          <ThemeToggle />
         </div>
       </nav>
       <main className="container flex-grow-1 py-5">{children}</main>

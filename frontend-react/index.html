@@ -8,6 +8,11 @@
       content="Marketplace de productos tecnológicos de InacapTechMarket."
     />
     <title>InacapTechMarket</title>
+    <script>
+      const theme = localStorage.getItem('inacap-tech-market-theme') === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.dataset.bsTheme = theme;
+    </script>
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
       rel="stylesheet"
