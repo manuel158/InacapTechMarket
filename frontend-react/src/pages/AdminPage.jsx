@@ -28,6 +28,139 @@ function getPublicationStatusLabel(product) {
   })[getPublicationStatus(product)];
 }
 
+function AdminFilterDropdown({ id, value, options, placeholder, onChange, onOpenChange }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const containerRef = useRef(null);
+  const triggerRef = useRef(null);
+  const optionRefs = useRef([]);
+  const selectedIndex = options.findIndex(option => option.value === value);
+  const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : null;
+  const optionsId = `${id}-options`;
+
+  function setOpen(open) {
+    setIsOpen(open);
+    onOpenChange(open);
+  }
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    function closeOnOutsideClick(event) {
+      if (!containerRef.current?.contains(event.target)) {
+        setIsOpen(false);
+        onOpenChange(false);
+      }
+    }
+
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
+  }, [isOpen, onOpenChange]);
+
+  useEffect(() => {
+    if (isOpen) optionRefs.current[activeIndex]?.focus();
+  }, [activeIndex, isOpen]);
+
+  function openAt(index) {
+    setActiveIndex(index);
+    setOpen(true);
+  }
+
+  function handleTriggerKeyDown(event) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    openAt(selectedIndex >= 0
+      ? selectedIndex
+      : event.key === 'ArrowUp' ? options.length - 1 : 0);
+  }
+
+  function handleOptionKeyDown(event, index) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      setActiveIndex((index + direction + options.length) % options.length);
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      setActiveIndex(event.key === 'Home' ? 0 : options.length - 1);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
+  }
+
+  function selectOption(option) {
+    onChange(option.value);
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  return (
+    <div
+      className="admin-filter-dropdown"
+      ref={containerRef}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        aria-controls={optionsId}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        className="form-select admin-filter-dropdown-trigger"
+        id={id}
+        onClick={() => {
+          if (isOpen) setOpen(false);
+          else openAt(selectedIndex >= 0 ? selectedIndex : 0);
+        }}
+        onKeyDown={handleTriggerKeyDown}
+        ref={triggerRef}
+        type="button"
+      >
+        <span>{selectedOption?.label || placeholder}</span>
+        {selectedOption?.hasPending && (
+          <>
+            <span className="admin-review-indicator" aria-hidden="true" />
+            <span className="visually-hidden">Tiene publicaciones pendientes de revisión</span>
+          </>
+        )}
+      </button>
+      {isOpen && (
+        <div
+          aria-labelledby={`${id}-label`}
+          className="admin-filter-dropdown-menu"
+          id={optionsId}
+          role="listbox"
+        >
+          {options.map((option, index) => (
+            <button
+              aria-selected={option.value === value}
+              className="admin-filter-dropdown-option"
+              id={`${id}-option-${index}`}
+              key={option.value}
+              onClick={() => selectOption(option)}
+              onFocus={() => setActiveIndex(index)}
+              onKeyDown={event => handleOptionKeyDown(event, index)}
+              ref={element => { optionRefs.current[index] = element; }}
+              role="option"
+              tabIndex={activeIndex === index ? 0 : -1}
+              type="button"
+            >
+              <span>{option.label}</span>
+              {option.hasPending && (
+                <span className="admin-filter-pending-indicator">
+                  <span className="admin-review-indicator" aria-hidden="true" />
+                  <span className="visually-hidden">Tiene publicaciones pendientes de revisión</span>
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function formatPercent(value, total) {
   return total
     ? `${((value / total) * 100).toLocaleString('es-CL', { maximumFractionDigits: 1 })}%`
@@ -284,6 +417,7 @@ export default function AdminPage() {
   const [userRoleFilter, setUserRoleFilter] = useState('todos');
   const [userStatusFilter, setUserStatusFilter] = useState('todos');
   const [userSearch, setUserSearch] = useState('');
+  const [publicationFilterDropdownOpen, setPublicationFilterDropdownOpen] = useState(false);
 
   async function load() {
     setError('');
@@ -427,6 +561,25 @@ export default function AdminPage() {
     .sort(([leftName, leftCount], [rightName, rightCount]) =>
       rightCount - leftCount || leftName.localeCompare(rightName, 'es')
     );
+  const pendingProducts = products.filter(product => getPublicationStatus(product) === 'pendiente');
+  const pendingCategoryCounts = pendingProducts.reduce((result, product) => {
+    const { categoria } = getProductCategory(product);
+    result[categoria] = (result[categoria] || 0) + 1;
+    return result;
+  }, {});
+  const categoryFilterOptions = sortedCategoryCounts.map(([category]) => ({
+    value: category,
+    label: category,
+    hasPending: Boolean(pendingCategoryCounts[category])
+  }));
+  const statusFilterOptions = [
+    { value: 'todas', label: 'Cualquier estado' },
+    ...publicationStatuses.map(status => ({
+      value: status,
+      label: getPublicationStatusLabel({ estado: status }),
+      hasPending: status === 'pendiente' && pendingProducts.length > 0
+    }))
+  ];
   const filteredProducts = publicationCategoryFilter
     ? products.filter(product =>
       getProductCategory(product).categoria === publicationCategoryFilter &&
@@ -640,7 +793,7 @@ export default function AdminPage() {
               </div>
             </details>
             <details
-              className="card admin-section mb-4"
+              className={`card admin-section mb-4 ${publicationFilterDropdownOpen ? 'admin-section-filter-open' : ''}`}
               id="admin-publicaciones"
               ref={publicationsRef}
               open={publicationsOpen}
@@ -665,38 +818,38 @@ export default function AdminPage() {
                   <div className="admin-product-filter mb-3">
                     <div className="admin-product-filter-controls">
                       <div>
-                        <label htmlFor="admin-publication-category-filter" className="form-label mb-1">
+                        <label
+                          className="form-label mb-1"
+                          htmlFor="admin-publication-category-filter"
+                          id="admin-publication-category-filter-label"
+                        >
                           Filtrar por categoría
                         </label>
-                        <select
+                        <AdminFilterDropdown
                           id="admin-publication-category-filter"
-                          className="form-select"
+                          options={categoryFilterOptions}
+                          placeholder="Elegir categoría"
                           value={publicationCategoryFilter}
-                          onChange={event => setPublicationCategoryFilter(event.target.value)}
-                        >
-                          <option value="">Elegir categoría</option>
-                          {sortedCategoryCounts.map(([category]) => (
-                            <option key={category} value={category}>{category}</option>
-                          ))}
-                        </select>
+                          onChange={setPublicationCategoryFilter}
+                          onOpenChange={setPublicationFilterDropdownOpen}
+                        />
                       </div>
                       <div>
-                        <label htmlFor="admin-publication-status-filter" className="form-label mb-1">
+                        <label
+                          className="form-label mb-1"
+                          htmlFor="admin-publication-status-filter"
+                          id="admin-publication-status-filter-label"
+                        >
                           Estado (opcional)
                         </label>
-                        <select
+                        <AdminFilterDropdown
                           id="admin-publication-status-filter"
-                          className="form-select"
+                          options={statusFilterOptions}
+                          placeholder="Cualquier estado"
                           value={publicationStatusFilter}
-                          onChange={event => setPublicationStatusFilter(event.target.value)}
-                        >
-                          <option value="todas">Cualquier estado</option>
-                          {publicationStatuses.map(status => (
-                            <option key={status} value={status}>
-                              {getPublicationStatusLabel({ estado: status })}
-                            </option>
-                          ))}
-                        </select>
+                          onChange={setPublicationStatusFilter}
+                          onOpenChange={setPublicationFilterDropdownOpen}
+                        />
                       </div>
                       <button
                         className="btn admin-filter-clear"
