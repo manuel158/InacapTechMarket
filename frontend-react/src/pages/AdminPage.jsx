@@ -595,6 +595,9 @@ export default function AdminPage() {
                       <strong>{product.nombre}</strong>
                       <div className="small text-muted d-flex align-items-center gap-2 mt-1 admin-product-meta">
                         {product.categoria}
+                        {product.usuario?.nombre && (
+                          <span>· Publicado por {product.usuario.nombre}</span>
+                        )}
                         {product.estado === 'pendiente' && (
                           <span
                             className="admin-review-indicator"

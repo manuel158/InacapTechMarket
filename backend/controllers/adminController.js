@@ -1,5 +1,6 @@
 const Usuario = require('../models/Usuario');
 const Producto = require('../models/Producto');
+const { notificarRechazoPublicacion } = require('../utils/adminNotifications');
 
 const listarUsuarios = async (req, res) => {
 
@@ -92,7 +93,8 @@ const listarProductos = async (req, res) => {
 
         const productos =
             await Producto.find()
-                .select('+motivoRechazo +revisadoEn +revisadoPor');
+                .select('+motivoRechazo +revisadoEn +revisadoPor')
+                .populate('usuario', 'nombre');
 
         res.json(productos);
 
@@ -184,6 +186,9 @@ const revisarProducto = async (req, res) => {
         producto.revisadoEn = new Date();
         producto.revisadoPor = req.usuario._id;
         await producto.save();
+        if (estado === 'rechazada') {
+            void notificarRechazoPublicacion(producto, producto.motivoRechazo);
+        }
 
         return res.json(producto);
     } catch (error) {

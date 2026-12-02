@@ -54,4 +54,44 @@ async function notificarNuevaPublicacionPendiente(producto) {
     }
 }
 
-module.exports = { notificarNuevaPublicacionPendiente };
+async function notificarRechazoPublicacion(producto, motivoRechazo) {
+    try {
+        const publicante = await Usuario.findById(producto.usuario)
+            .select('nombre correo');
+
+        if (!publicante?.correo) {
+            console.warn(
+                `No se pudo notificar el rechazo de la publicación ${producto._id}: no se encontró el correo del publicante`
+            );
+            return;
+        }
+
+        const frontendUrl = (
+            process.env.FRONTEND_URL || 'https://inacaptechmarket.onrender.com'
+        ).replace(/\/+$/, '');
+        const message = [
+            `Hola${publicante.nombre ? ` ${publicante.nombre}` : ''}:`,
+            `Tu publicación "${producto.nombre}" fue rechazada durante la revisión.`,
+            `Motivo: ${motivoRechazo}`,
+            'Puedes revisar el motivo, editar la publicación y enviarla nuevamente a revisión desde Mis publicaciones.',
+            `Ingresa aquí: ${frontendUrl}/#/mis-publicaciones`
+        ].join('\n\n');
+
+        await enviarCorreo({
+            toEmail: publicante.correo,
+            toName: publicante.nombre || '',
+            subject: 'Actualización sobre tu publicación',
+            message
+        });
+    } catch (error) {
+        console.error(
+            `No se pudo enviar el aviso de rechazo de la publicación ${producto._id}:`,
+            error instanceof Error ? error.message : String(error)
+        );
+    }
+}
+
+module.exports = {
+    notificarNuevaPublicacionPendiente,
+    notificarRechazoPublicacion
+};

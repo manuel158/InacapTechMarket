@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { apiDelete, apiPost, apiRequest, formatPrice } from '../services/api.js';
 import { useAuth } from '../app/AuthContext.jsx';
-import { Feedback, SiteLayout } from '../components/SiteLayout.jsx';
+import { AndroidDownloadLink, Feedback, SiteLayout } from '../components/SiteLayout.jsx';
 import {
   categoryNames,
   categorySubcategories,
@@ -259,97 +259,103 @@ export function ProductsPage() {
 
   return (
     <SiteLayout>
-      <main className="container py-4">
+      <main className="container py-4 products-page">
         <h1 className="text-center mb-4">Publicaciones</h1>
-        <div className="row g-3 mb-4">
-          <div className="col-md-8">
-            <label className="form-label fw-semibold" htmlFor="keyword-filter">Buscar palabra clave</label>
-            <input
-              className="form-control"
-              id="keyword-filter"
-              type="search"
-              value={keyword}
-              onChange={event => setKeyword(event.target.value)}
-              placeholder="Busca palabras completas en las publicaciones"
-            />
-          </div>
-          <div className="col-md-4">
-            <label className="form-label fw-semibold" htmlFor="date-order-filter">Ordenar por fecha</label>
-            <select
-              className="form-select"
-              id="date-order-filter"
-              value={dateOrder}
-              onChange={event => setDateOrder(event.target.value)}
-            >
-              <option value="recent">Más recientes primero</option>
-              <option value="oldest">Más antiguas primero</option>
-            </select>
-          </div>
-        </div>
-        <div className="mb-4">
-          <label className="form-label fw-semibold" htmlFor="category-filter">Filtrar por categoría</label>
-          <select
-            className="form-select"
-            id="category-filter"
-            value={category}
-            onChange={event => {
-              const nextCategory = event.target.value;
-              setCategory(nextCategory);
-              setSubcategory('Todas');
-              saveCategoryFilters(nextCategory, 'Todas');
-            }}
-          >
-            <option value="Todos">Todos ({products.length})</option>
-            {categoryNames.map(item => (
-              <option key={item} value={item}>{item} ({counts[item] || 0})</option>
-            ))}
-          </select>
-        </div>
-        <div className="mb-4">
-          <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
-            <label className="form-label fw-semibold mb-0" htmlFor="subcategory-filter">Filtrar por subcategoría</label>
-            <button
-              type="button"
-              className="subcategory-filter-clear"
-              onClick={() => {
-                setCategory('Todos');
-                setSubcategory('Todas');
-                saveCategoryFilters('Todos', 'Todas');
-              }}
-            >
-              Limpiar filtro
-            </button>
-          </div>
-          <select
-            className="form-select"
-            id="subcategory-filter"
-            value={subcategory}
-            disabled={category === 'Todos'}
-            onChange={event => {
-              const nextSubcategory = event.target.value;
-              setSubcategory(nextSubcategory);
-              saveCategoryFilters(category, nextSubcategory);
-            }}
-          >
-            {category === 'Todos'
-              ? <option value="Todas">Selecciona una categoría primero</option>
-              : <>
-                  <option value="Todas">Todas ({counts[category] || 0})</option>
-                  {categorySubcategories[category].map(item => (
-                    <option key={item} value={item}>{item} ({subcategoryCounts[item] || 0})</option>
-                  ))}
-                </>}
-          </select>
-        </div>
-        {loading && <p role="status">Cargando publicaciones…</p>}
-        <Feedback error={error} />
-        {!loading && !error && (
-          filtered.length
-            ? <div className="row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-5 g-4 product-list-grid">
-                {filtered.map(product => <ProductCard key={product._id} product={product} />)}
+        <div className="row g-4 align-items-start">
+          <aside className="col-12 col-lg-3">
+            <section className="products-filter-panel" aria-label="Filtros de publicaciones">
+              <h2 className="h5 mb-3">Filtrar publicaciones</h2>
+              <div className="mb-3">
+                <label className="form-label fw-semibold" htmlFor="keyword-filter">Buscar palabra clave</label>
+                <input
+                  className="form-control"
+                  id="keyword-filter"
+                  type="search"
+                  value={keyword}
+                  onChange={event => setKeyword(event.target.value)}
+                  placeholder="Busca palabras completas"
+                />
               </div>
-            : <p className="text-muted">No hay publicaciones para mostrar.</p>
-        )}
+              <div className="mb-3">
+                <label className="form-label fw-semibold" htmlFor="date-order-filter">Ordenar por fecha</label>
+                <select
+                  className="form-select"
+                  id="date-order-filter"
+                  value={dateOrder}
+                  onChange={event => setDateOrder(event.target.value)}
+                >
+                  <option value="recent">Más recientes primero</option>
+                  <option value="oldest">Más antiguas primero</option>
+                </select>
+              </div>
+              <div className="mb-3">
+                <label className="form-label fw-semibold" htmlFor="category-filter">Filtrar por categoría</label>
+                <select
+                  className="form-select"
+                  id="category-filter"
+                  value={category}
+                  onChange={event => {
+                    const nextCategory = event.target.value;
+                    setCategory(nextCategory);
+                    setSubcategory('Todas');
+                    saveCategoryFilters(nextCategory, 'Todas');
+                  }}
+                >
+                  <option value="Todos">Todos ({products.length})</option>
+                  {categoryNames.map(item => (
+                    <option key={item} value={item}>{item} ({counts[item] || 0})</option>
+                  ))}
+                </select>
+              </div>
+              <div className="mb-3">
+                <label className="form-label fw-semibold" htmlFor="subcategory-filter">Filtrar por subcategoría</label>
+                <select
+                  className="form-select"
+                  id="subcategory-filter"
+                  value={subcategory}
+                  disabled={category === 'Todos'}
+                  onChange={event => {
+                    const nextSubcategory = event.target.value;
+                    setSubcategory(nextSubcategory);
+                    saveCategoryFilters(category, nextSubcategory);
+                  }}
+                >
+                  {category === 'Todos'
+                    ? <option value="Todas">Selecciona una categoría primero</option>
+                    : <>
+                        <option value="Todas">Todas ({counts[category] || 0})</option>
+                        {categorySubcategories[category].map(item => (
+                          <option key={item} value={item}>{item} ({subcategoryCounts[item] || 0})</option>
+                        ))}
+                      </>}
+                </select>
+              </div>
+              <button
+                type="button"
+                className="subcategory-filter-clear w-100"
+                onClick={() => {
+                  setCategory('Todos');
+                  setSubcategory('Todas');
+                  saveCategoryFilters('Todos', 'Todas');
+                }}
+              >
+                Limpiar filtro
+              </button>
+              <AndroidDownloadLink className="products-apk-link" />
+            </section>
+          </aside>
+          <section className="col-12 col-lg-9" aria-label="Resultados de publicaciones">
+            {loading && <p role="status">Cargando publicaciones…</p>}
+            <Feedback error={error} />
+            {!loading && !error && (
+              filtered.length
+                ? <div className="row row-cols-2 row-cols-sm-3 row-cols-lg-3 row-cols-xl-4 g-4 product-list-grid">
+                    {filtered.map(product => <ProductCard key={product._id} product={product} />)}
+                  </div>
+                : <p className="text-muted">No hay publicaciones para mostrar.</p>
+            )}
+          </section>
+        </div>
       </main>
     </SiteLayout>
   );
@@ -462,13 +468,13 @@ export function ProductDetailPage() {
 
   return (
     <SiteLayout>
-      <main className="container mt-5 mb-5">
+      <main className="container mt-5 mb-5 product-detail-page">
         <h1 className="text-center mb-4">Detalle de la publicación</h1>
         {loading && <p role="status">Cargando publicación…</p>}
         <Feedback error={error} />
         {product && (
-          <div className="card shadow-lg border-0">
-            <div className="row g-0">
+          <div className="card shadow-lg border-0 product-detail-card">
+            <div className="row g-0 product-detail-row">
               <div className="col-md-6 card-detalle-imagen">
                 <img className="img-fluid h-100 w-100" src={images[activeImage]} alt={product.nombre} />
                 {images.length > 1 && (
@@ -488,8 +494,8 @@ export function ProductDetailPage() {
                   </div>
                 )}
               </div>
-              <div className="col-md-6">
-                <div className="card-body p-4">
+              <div className="col-md-6 product-detail-column">
+                <div className="card-body p-4 product-detail-body">
                   <span className="badge product-category-badge product-detail-category-badge mb-3">
                     {productCategory.categoria}
                     {productCategory.subcategoria
@@ -538,7 +544,7 @@ export function ProductDetailPage() {
                   <p>{product.comentario || 'Sin comentarios'}</p>
                   {showsEstimatedValue(productCategory.categoria, productCategory.subcategoria) &&
                     product.precio !== undefined && product.precio !== null && (
-                    <div className="mt-4">
+                    <div className="product-reference-panel mt-4">
                       <div className="form-check">
                         <input
                           className="form-check-input"
@@ -551,16 +557,20 @@ export function ProductDetailPage() {
                           Mostrar valor referencial
                         </label>
                       </div>
-                      {showReferenceValue && (
-                        <p className="text-muted mt-2 mb-0">
-                          Producto / Servicio evaluado en: {formatListingPrice(product.precio)}
-                        </p>
-                      )}
+                      <p
+                        className={`product-reference-value text-muted mt-2 mb-0 ${showReferenceValue ? 'is-visible' : ''}`}
+                        aria-live="polite"
+                        aria-hidden={!showReferenceValue}
+                      >
+                        {showReferenceValue
+                          ? `Producto / Servicio evaluado en: ${formatListingPrice(product.precio)}`
+                          : <>&nbsp;</>}
+                      </p>
                     </div>
                   )}
                   <Feedback error={chatError} />
                   {canReview && <Feedback error={reviewError} />}
-                  <div className="d-grid gap-2 mt-4">
+                  <div className="product-detail-actions d-grid gap-2 mt-auto">
                     {fromMine && (
                       <Link className="btn btn-warning" to={`/publicar/${product._id}/editar`}>
                         Editar publicación
@@ -821,21 +831,22 @@ export function ProductFormPage() {
     <SiteLayout>
       <main className="container mt-5 mb-5">
         <div className="row justify-content-center">
-          <div className="col-md-8 col-lg-6">
+          <div className="col-12 col-md-10 col-xl-11">
             <section className="card shadow product-form-card">
               <div className="card-body">
                 <h1 className="h2 text-center mb-4">{editing ? 'Editar publicación' : 'Crear publicación'}</h1>
                 {loading && <p role="status">Cargando publicación…</p>}
                 {!loading && !error && (
-                  <form onSubmit={submit}>
-                    <div className="mb-3">
+                  <form className="product-publish-form" onSubmit={submit}>
+                    <div className="row g-3 product-form-grid">
+                    <div className="mb-3 col-lg-6">
                       <label className="form-label" htmlFor="product-category">Categoría</label>
                       <select className="form-select" id="product-category" name="categoria" value={values.categoria} onChange={update} required>
                         <option value="">Seleccione</option>
                         {categoryNames.map(item => <option key={item} value={item}>{item}</option>)}
                       </select>
                     </div>
-                    <div className="mb-3">
+                    <div className="mb-3 col-lg-6">
                       <label className="form-label" htmlFor="product-subcategory">Subcategoría</label>
                       <select
                         className="form-select"
@@ -853,7 +864,7 @@ export function ProductFormPage() {
                       </select>
                     </div>
                     {values.categoria === 'Trueques' && (
-                      <div className="mb-3">
+                      <div className="mb-3 col-lg-6">
                         <label className="form-label" htmlFor="product-condition">Condición del producto</label>
                         <select
                           className="form-select"
@@ -871,14 +882,14 @@ export function ProductFormPage() {
                         </select>
                       </div>
                     )}
-                    <div className="mb-3">
+                    <div className="mb-3 col-lg-6">
                       <label className="form-label" htmlFor="product-name">
                         {values.categoria === 'Trueques' ? 'Producto a publicar' : 'Título'}
                       </label>
                       <input className="form-control" id="product-name" name="nombre" value={values.nombre} onChange={update} required />
                     </div>
                     {values.categoria === 'Trueques' && (
-                      <div className="mb-3">
+                      <div className="mb-3 col-lg-6">
                         <label className="form-label fw-bold" htmlFor="product-trade">Se permuta por</label>
                         <input
                           className="form-control"
@@ -891,7 +902,7 @@ export function ProductFormPage() {
                         />
                       </div>
                     )}
-                    <div className="mb-3">
+                    <div className="mb-3 col-12">
                       <label className="form-label" htmlFor="product-description">Descripción</label>
                       <textarea
                         className="form-control"
@@ -905,7 +916,7 @@ export function ProductFormPage() {
                       />
                     </div>
                     {showsEstimatedValue(values.categoria, values.subcategoria) && (
-                      <div className="mb-3">
+                      <div className="mb-3 col-lg-6">
                         <label className="form-label" htmlFor="product-price">
                           Producto / Servicio evaluado en:
                         </label>
@@ -914,7 +925,7 @@ export function ProductFormPage() {
                       </div>
                     )}
                     {formDetails && (
-                      <div className="mb-3">
+                      <div className="mb-3 col-12">
                         <label className="form-label" htmlFor="product-category-details">
                           {values.categoria === 'Trueques' ? 'Características y/o detalles' : formDetails.label}
                         </label>
@@ -929,11 +940,11 @@ export function ProductFormPage() {
                         />
                       </div>
                     )}
-                    <div className="mb-3">
+                    <div className="mb-3 col-12">
                       <label className="form-label" htmlFor="product-comment">Comentario</label>
                       <textarea className="form-control" id="product-comment" name="comentario" rows="3" value={values.comentario} onChange={update} />
                     </div>
-                    <div className="mb-4">
+                    <div className="mb-3 col-12">
                       <label className="form-label" htmlFor="product-images">Fotos (máximo 3)</label>
                       <p className="form-text">
                         {totalImageCount} de 3 fotos agregadas. Puedes elegir más fotos en varias selecciones.
@@ -1024,11 +1035,12 @@ export function ProductFormPage() {
                         </small>
                       )}
                     </div>
-                    <div className="d-grid gap-2">
+                    <div className="d-grid d-sm-flex justify-content-sm-end gap-2 col-12 product-form-actions">
                       <button className="btn btn-primary btn-lg" disabled={busy}>
                         {busy ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear publicación'}
                       </button>
                       <Link className="btn btn-outline-secondary" to="/mis-publicaciones">Cancelar</Link>
+                    </div>
                     </div>
                   </form>
                 )}

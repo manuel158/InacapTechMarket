@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../app/AuthContext.jsx';
-import { SiteLayout } from '../components/SiteLayout.jsx';
+import { AndroidDownloadLink, SiteLayout } from '../components/SiteLayout.jsx';
 import { apiRequest } from '../services/api.js';
 import { categoryNames, getProductCategory } from '../utils/categories.js';
 
@@ -85,8 +85,6 @@ const categoryImages = {
     alt: 'Ilustración de una mascota acompañada de una huella'
   }
 };
-
-const androidReleaseUrl = 'https://github.com/manuel158/InacapTechMarket/releases/latest/download/InacapTechMarket.apk';
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -289,9 +287,7 @@ export default function HomePage() {
               <p>Inicia sesión con las mismas credenciales del sitio.</p>
             </div>
           </div>
-          <a className="btn btn-primary" href={androidReleaseUrl}>
-            Descargar APK
-          </a>
+          <AndroidDownloadLink />
         </section>
 
         <section

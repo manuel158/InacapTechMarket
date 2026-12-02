@@ -15,14 +15,30 @@ function SiteBrand() {
   );
 }
 
+function BrandReloadLink({ className }) {
+  return (
+    <a className={className} href={window.location.href}>
+      <SiteBrand />
+    </a>
+  );
+}
+
+const androidReleaseUrl = 'https://github.com/manuel158/InacapTechMarket/releases/latest/download/InacapTechMarket.apk';
+
+export function AndroidDownloadLink({ className = 'btn btn-primary' }) {
+  return (
+    <a className={className} href={androidReleaseUrl}>
+      Descargar APK para Android
+    </a>
+  );
+}
+
 function SiteFooter({ user }) {
   return (
     <footer className="footer-inacap">
       <div className="container footer-inacap-content">
         <div className="footer-inacap-about">
-          <Link className="navbar-brand fw-bold" to="/">
-            <SiteBrand />
-          </Link>
+          <BrandReloadLink className="navbar-brand fw-bold" />
           <p>
             Un espacio para compartir, intercambiar y conectar con la comunidad educativa.
           </p>
@@ -39,6 +55,7 @@ function SiteFooter({ user }) {
             <h2>Participa</h2>
             {user && <Link to="/mensajes">Conversaciones</Link>}
             {user && <Link to="/perfil">Mi perfil</Link>}
+            <AndroidDownloadLink className="footer-apk-link" />
             <Link to={user ? '/publicar' : '/registro'}>
               {user ? 'Crear publicación' : 'Crear una cuenta'}
             </Link>
@@ -186,9 +203,7 @@ export function SiteLayout({ children }) {
     <div className="site-layout">
       <nav className="navbar navbar-expand-xxl navbar-dark navbar-inacap shadow">
         <div className="container">
-          <Link className="navbar-brand fw-bold" to="/">
-            <SiteBrand />
-          </Link>
+          <BrandReloadLink className="navbar-brand fw-bold" />
           <button
             className="navbar-toggler"
             type="button"
@@ -274,7 +289,7 @@ export function AuthLayout({ children }) {
     <div className="site-layout">
       <nav className="navbar navbar-dark navbar-inacap navbar-auth shadow">
         <div className="container">
-          <Link className="navbar-brand fw-bold" to="/"><SiteBrand /></Link>
+          <BrandReloadLink className="navbar-brand fw-bold" />
           <Link className="nav-link navbar-publications-link" to="/productos">Publicaciones</Link>
         </div>
       </nav>

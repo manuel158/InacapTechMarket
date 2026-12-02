@@ -5,10 +5,10 @@ import { useAuth } from '../app/AuthContext.jsx';
 import { AuthLayout, Feedback } from '../components/SiteLayout.jsx';
 import terms from '../../../shared/terms.json';
 
-function AuthCard({ eyebrow, title, children }) {
+function AuthCard({ eyebrow, title, wide = false, children }) {
   return (
     <div className="row justify-content-center">
-      <div className="col-12 col-md-8 col-lg-6 col-xl-5">
+      <div className={`col-12 ${wide ? 'col-md-10 col-xl-9' : 'col-md-8 col-lg-6 col-xl-5'}`}>
         <section className="card shadow-lg">
           <div className="card-body p-4 p-md-5">
             <div className="text-center mb-4">
@@ -161,28 +161,28 @@ export function RegisterPage() {
 
   return (
     <AuthLayout>
-      <AuthCard eyebrow="Únete a la comunidad" title="Crear cuenta">
+      <AuthCard eyebrow="Únete a la comunidad" title="Crear cuenta" wide>
         <p className="text-center text-muted">Regístrate para publicar y conectar con la comunidad INACAP.</p>
         {!pending && (
-          <form onSubmit={register}>
-            <div className="mb-3">
+          <form className="row g-3 registration-form" onSubmit={register}>
+            <div className="mb-3 col-lg-6">
               <label className="form-label" htmlFor="register-name">Nombre</label>
               <input className="form-control" id="register-name" name="nombre" autoComplete="name" required />
             </div>
-            <div className="mb-3">
+            <div className="mb-3 col-lg-6">
               <label className="form-label" htmlFor="register-email">Correo institucional</label>
               <input className="form-control" id="register-email" name="correo" type="email" placeholder="usuario@inacapmail.cl" autoComplete="email" required />
             </div>
-            <div className="mb-4">
+            <div className="mb-3 col-lg-6">
               <label className="form-label" htmlFor="register-password">Contraseña</label>
               <input className="form-control" id="register-password" name="password" type="password" minLength={8} maxLength={72} autoComplete="new-password" required />
             </div>
-            <div className="mb-3">
+            <div className="mb-3 col-lg-6">
               <label className="form-label" htmlFor="register-whatsapp">WhatsApp (opcional)</label>
               <input className="form-control" id="register-whatsapp" name="whatsapp" type="tel" autoComplete="tel" />
               <div className="form-text">Tu número se mantendrá privado y no aparecerá en tu perfil público.</div>
             </div>
-            <div className="mb-3">
+            <div className="mb-3 col-lg-6">
               <label className="form-label" htmlFor="register-member-type">Tipo de integrante</label>
               <select className="form-select" id="register-member-type" name="tipoIntegrante" required defaultValue="">
                 <option value="">Seleccione</option>
@@ -191,14 +191,14 @@ export function RegisterPage() {
                 <option value="funcionario">Funcionario</option>
               </select>
             </div>
-            <div className="mb-3">
+            <div className="mb-3 col-lg-6">
               <label className="form-label" htmlFor="register-campus">Sede</label>
               <select className="form-select" id="register-campus" name="sede" required defaultValue="">
                 <option value="">Seleccione</option>
                 <option value="Valdivia">Valdivia</option>
               </select>
             </div>
-            <div className="mb-3">
+            <div className="mb-3 col-lg-6">
               <label className="form-label" htmlFor="register-sex">Sexo (opcional)</label>
               <select className="form-select" id="register-sex" name="sexo" defaultValue="">
                 <option value="">Seleccione / prefiero no decirlo</option>
@@ -208,11 +208,11 @@ export function RegisterPage() {
                 <option value="Prefiero no decirlo">Prefiero no decirlo</option>
               </select>
             </div>
-            <div className="mb-3">
+            <div className="mb-3 col-lg-6">
               <label className="form-label" htmlFor="register-birth-date">Fecha de nacimiento</label>
               <input className="form-control" id="register-birth-date" name="fechaNacimiento" type="date" autoComplete="bday" max={maxBirthDate} required />
             </div>
-            <div className="form-check mb-4">
+            <div className="form-check mb-3 col-12">
               <input className="form-check-input" id="register-terms" name="aceptaTerminos" type="checkbox" required />
               <label className="form-check-label" htmlFor="register-terms">
                 He leído y acepto los{' '}
@@ -222,7 +222,7 @@ export function RegisterPage() {
                 (versión {terms.version}).
               </label>
             </div>
-            <button className="btn btn-primary btn-lg w-100" disabled={busy}>
+            <button className="btn btn-primary btn-lg w-100 col-12" disabled={busy}>
               {busy ? 'Enviando…' : 'Registrarse'}
             </button>
           </form>

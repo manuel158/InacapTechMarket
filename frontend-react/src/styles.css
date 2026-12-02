@@ -3105,3 +3105,130 @@ a:hover {
   background: #51408c;
   color: #fff;
 }
+
+.footer-apk-link {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 42%);
+  border-radius: 0.6rem;
+  background: rgb(255 255 255 / 10%);
+  color: #fff !important;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.footer-apk-link:hover,
+.footer-apk-link:focus-visible {
+  border-color: #dfe86a;
+  background: #dfe86a;
+  color: #43152f !important;
+}
+
+.products-page {
+  padding-bottom: clamp(4rem, 8vw, 7rem) !important;
+}
+
+.products-filter-panel {
+  padding: 1.25rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 1rem;
+  background: rgb(255 253 246 / 88%);
+  box-shadow: 0 8px 24px rgb(73 59 39 / 8%);
+}
+
+.products-filter-panel h2 {
+  color: var(--color-secundario);
+}
+
+.products-apk-link {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-secundario);
+  border-radius: 0.65rem;
+  background: var(--color-secundario);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.products-apk-link:hover,
+.products-apk-link:focus-visible {
+  border-color: var(--color-principal);
+  background: var(--color-principal);
+  color: #fff;
+}
+
+.product-detail-column {
+  display: flex;
+}
+
+.product-detail-body {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+}
+
+.product-reference-value {
+  display: -webkit-box;
+  height: 3.25rem;
+  overflow: hidden;
+  line-height: 1.35;
+  visibility: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.product-reference-value.is-visible {
+  visibility: visible;
+}
+
+.product-detail-actions {
+  width: 100%;
+  margin-top: auto !important;
+  padding-top: 1.25rem;
+}
+
+.product-detail-page {
+  padding-bottom: 3rem;
+}
+
+.product-form-grid > [class*="col-"],
+.registration-form > [class*="col-"] {
+  margin-bottom: 0 !important;
+}
+
+.product-form-actions > .btn {
+  min-width: 12rem;
+}
+
+@media (min-width: 992px) {
+  .products-filter-panel {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .product-detail-column {
+    display: block;
+  }
+
+  .product-detail-body {
+    min-height: 0;
+  }
+
+  .product-detail-actions {
+    margin-top: 1.5rem !important;
+  }
+
+  .footer-apk-link,
+  .products-apk-link {
+    width: 100%;
+  }
+}
