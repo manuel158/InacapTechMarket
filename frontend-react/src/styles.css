@@ -2972,7 +2972,7 @@ a:hover {
 }
 
 .home-community .home-section-heading h2 {
-  color: #fbf8f2;
+  color: #111;
   font-size: clamp(1.35rem, 2.2vw, 1.8rem);
   letter-spacing: -0.025em;
 }
@@ -3858,4 +3858,8 @@ body {
 
 :root[data-theme='dark'] .home-community-eyebrow {
   color: #ff7184;
+}
+
+:root[data-theme='dark'] .home-discover-content .home-section-heading h2 span:last-child {
+  color: #fff;
 }
