@@ -3423,6 +3423,7 @@ a:hover {
 .theme-toggle {
   flex: 0 0 auto;
   padding: 0.4rem 0.75rem;
+  margin-inline: 0.5rem;
   border: 1px solid rgb(255 255 255 / 55%);
   border-radius: 0.55rem;
   background: transparent;
@@ -3485,6 +3486,11 @@ body {
 .navbar-inacap,
 .footer-inacap {
   background: #101010;
+}
+
+:root[data-theme='dark'] .navbar-inacap .navbar-nav .nav-link,
+:root[data-theme='dark'] .navbar-inacap .navbar-text {
+  color: #fff;
 }
 
 .navbar-inacap .navbar-nav .nav-link.active,
@@ -3844,6 +3850,10 @@ body {
 :root[data-theme='dark'] .admin-user-details,
 :root[data-theme='dark'] .admin-product-details {
   color: var(--color-texto);
+}
+
+:root[data-theme='dark'] .admin-section-summary {
+  color: var(--color-principal);
 }
 
 :root[data-theme='dark'] .home-community-eyebrow {
