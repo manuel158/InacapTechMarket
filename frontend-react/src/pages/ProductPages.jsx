@@ -264,9 +264,9 @@ export function ProductsPage() {
         <div className="row g-4 align-items-start">
           <aside className="col-12 col-lg-3">
             <section className="products-filter-panel" aria-label="Filtros de publicaciones">
-              <h2 className="h5 mb-3">Filtrar publicaciones</h2>
+              <h2 className="h5 mb-3">Filtrar por:</h2>
               <div className="mb-3">
-                <label className="form-label fw-semibold" htmlFor="keyword-filter">Buscar palabra clave</label>
+                <label className="form-label fw-semibold" htmlFor="keyword-filter">Palabra clave</label>
                 <input
                   className="form-control"
                   id="keyword-filter"
@@ -277,7 +277,7 @@ export function ProductsPage() {
                 />
               </div>
               <div className="mb-3">
-                <label className="form-label fw-semibold" htmlFor="date-order-filter">Ordenar por fecha</label>
+                <label className="form-label fw-semibold" htmlFor="date-order-filter">Fecha</label>
                 <select
                   className="form-select"
                   id="date-order-filter"
@@ -289,7 +289,7 @@ export function ProductsPage() {
                 </select>
               </div>
               <div className="mb-3">
-                <label className="form-label fw-semibold" htmlFor="category-filter">Filtrar por categoría</label>
+                <label className="form-label fw-semibold" htmlFor="category-filter">Categoría</label>
                 <select
                   className="form-select"
                   id="category-filter"
@@ -308,7 +308,7 @@ export function ProductsPage() {
                 </select>
               </div>
               <div className="mb-3">
-                <label className="form-label fw-semibold" htmlFor="subcategory-filter">Filtrar por subcategoría</label>
+                <label className="form-label fw-semibold" htmlFor="subcategory-filter">Subcategoría</label>
                 <select
                   className="form-select"
                   id="subcategory-filter"
