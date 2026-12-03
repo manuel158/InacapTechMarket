@@ -46,7 +46,8 @@ reemplazarModulo('../config/emailConfig', enviarCorreoMock);
 
 const {
     notificarNuevaPublicacionPendiente,
-    notificarRechazoPublicacion
+    notificarRechazoPublicacion,
+    notificarAprobacionPublicacion
 } = require('../utils/adminNotifications');
 
 test('notifica por correo a cada administrador activo con el enlace al panel de revisión', async () => {
@@ -89,6 +90,24 @@ test('notifica al publicante cuando una publicación es rechazada', async () => 
     assert.match(correosEnviados[0].message, /Juego de mesa/);
     assert.match(correosEnviados[0].message, /Falta información sobre su estado/);
     assert.match(correosEnviados[0].message, /#\/mis-publicaciones/);
+});
+
+test('notifica al publicante cuando una publicación es aprobada', async () => {
+    errorEnvioCorreo = null;
+    correosEnviados.length = 0;
+    await notificarAprobacionPublicacion({
+        _id: 'producto-1',
+        usuario: 'usuario-1',
+        nombre: 'Juego de mesa'
+    });
+
+    assert.equal(correosEnviados.length, 1);
+    assert.equal(correosEnviados[0].toEmail, publicante.correo);
+    assert.equal(correosEnviados[0].toName, publicante.nombre);
+    assert.equal(correosEnviados[0].subject, 'Tu publicación ya fue aprobada');
+    assert.match(correosEnviados[0].message, /Juego de mesa/);
+    assert.match(correosEnviados[0].message, /fue aprobada y ya está visible/);
+    assert.match(correosEnviados[0].message, /#\/productos\/producto-1/);
 });
 
 test('registra el error de correo sin revertir ni propagar el rechazo', async () => {

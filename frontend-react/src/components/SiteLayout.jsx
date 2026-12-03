@@ -118,6 +118,7 @@ function SiteFooter({ user }) {
 export function SiteLayout({ children }) {
   const { user, signOut } = useAuth();
   const { pathname } = useLocation();
+  const isHomeGuest = pathname === '/' && !user;
   const navigate = useNavigate();
   const [unreadCount, setUnreadCount] = useState(0);
   const [unreadError, setUnreadError] = useState('');
@@ -301,22 +302,34 @@ export function SiteLayout({ children }) {
             {user && logoutError && (
               <span className="small text-warning ms-lg-2" role="alert">{logoutError}</span>
             )}
-            <ThemeToggle />
-            <div className="d-flex align-items-center gap-2">
-              {user ? (
-                <>
-                  <span className="navbar-text">{`Hola, ${user.nombre}`}</span>
-                  <button className="btn btn-light" onClick={handleSignOut} disabled={signingOut}>
-                    {signingOut ? 'Cerrando…' : 'Cerrar sesión'}
-                  </button>
-                </>
-              ) : (
-                <>
+            {isHomeGuest ? (
+              <div className="navbar-home-guest-actions">
+                <div className="d-flex align-items-center gap-2">
                   <Link className="btn btn-outline-primary" to="/login">Iniciar sesión</Link>
                   <Link className="btn btn-primary" to="/registro">Registrarse</Link>
-                </>
-              )}
-            </div>
+                </div>
+                <ThemeToggle />
+              </div>
+            ) : (
+              <>
+                <ThemeToggle />
+                <div className="d-flex align-items-center gap-2">
+                  {user ? (
+                    <>
+                      <span className="navbar-text">{`Hola, ${user.nombre}`}</span>
+                      <button className="btn btn-light" onClick={handleSignOut} disabled={signingOut}>
+                        {signingOut ? 'Cerrando…' : 'Cerrar sesión'}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link className="btn btn-outline-primary" to="/login">Iniciar sesión</Link>
+                      <Link className="btn btn-primary" to="/registro">Registrarse</Link>
+                    </>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         </div>
       </nav>

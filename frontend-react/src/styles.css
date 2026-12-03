@@ -2026,7 +2026,23 @@ a:hover {
   text-decoration: none;
 }
 
+.navbar-home-guest-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navbar-home-guest-actions .theme-toggle {
+  margin: 0;
+}
+
 @media (max-width: 575.98px) {
+  .navbar-home-guest-actions {
+    flex: 0 0 100%;
+    width: 100%;
+    padding: 0.35rem 0;
+  }
+
   .navbar-auth .container {
     flex-wrap: nowrap;
     gap: 0.4rem;

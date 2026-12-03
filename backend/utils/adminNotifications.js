@@ -91,7 +91,44 @@ async function notificarRechazoPublicacion(producto, motivoRechazo) {
     }
 }
 
+async function notificarAprobacionPublicacion(producto) {
+    try {
+        const publicante = await Usuario.findById(producto.usuario)
+            .select('nombre correo');
+
+        if (!publicante?.correo) {
+            console.warn(
+                `No se pudo notificar la aprobación de la publicación ${producto._id}: no se encontró el correo del publicante`
+            );
+            return;
+        }
+
+        const frontendUrl = (
+            process.env.FRONTEND_URL || 'https://inacaptechmarket.onrender.com'
+        ).replace(/\/+$/, '');
+        const enlacePublicacion = `${frontendUrl}/#/productos/${producto._id}`;
+        const message = [
+            `Hola${publicante.nombre ? ` ${publicante.nombre}` : ''}:`,
+            `Tu publicación "${producto.nombre}" fue aprobada y ya está visible en InacapTechMarket.`,
+            `Puedes verla aquí: ${enlacePublicacion}`
+        ].join('\n\n');
+
+        await enviarCorreo({
+            toEmail: publicante.correo,
+            toName: publicante.nombre || '',
+            subject: 'Tu publicación ya fue aprobada',
+            message
+        });
+    } catch (error) {
+        console.error(
+            `No se pudo enviar el aviso de aprobación de la publicación ${producto._id}:`,
+            error instanceof Error ? error.message : String(error)
+        );
+    }
+}
+
 module.exports = {
     notificarNuevaPublicacionPendiente,
-    notificarRechazoPublicacion
+    notificarRechazoPublicacion,
+    notificarAprobacionPublicacion
 };
