@@ -2596,6 +2596,11 @@ a:hover {
   box-sizing: border-box;
   overflow: hidden;
   color: #3a3040;
+  border: 1px solid rgb(72 51 64 / 14%);
+  background-image:
+    linear-gradient(90deg, transparent 0 1.05rem, rgb(208 73 83 / 55%) 1.05rem 1.11rem, transparent 1.11rem),
+    repeating-linear-gradient(to bottom, transparent 0 1.24rem, rgb(80 135 192 / 32%) 1.24rem calc(1.24rem + 1px)),
+    linear-gradient(145deg, rgb(255 255 255 / 30%), transparent 58%);
   box-shadow: 0 8px 16px rgb(67 21 47 / 24%);
 }
 
@@ -2603,13 +2608,7 @@ a:hover {
   width: 5.5rem;
   min-height: 5.5rem;
   padding: 0.65rem 0.4rem;
-  background: #df86c0;
-  background-image:
-    linear-gradient(rgba(82, 96, 115, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(82, 96, 115, 0.12) 1px, transparent 1px),
-    linear-gradient(145deg, rgb(255 255 255 / 35%), transparent 55%);
-  background-size: 9px 9px, 9px 9px, 100% 100%;
-  border: 1px solid rgb(72 51 64 / 14%);
+  background-color: #df86c0;
   font-family: 'Segoe Print', 'Comic Sans MS', cursive;
   text-align: center;
   clip-path: polygon(3% 1%, 96% 3%, 100% 94%, 91% 100%, 2% 96%, 0 8%);
@@ -2640,11 +2639,7 @@ a:hover {
   right: -1.35rem;
   width: 5.7rem;
   min-height: 5.7rem;
-  background:
-    linear-gradient(rgba(82, 96, 115, 0.10) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(82, 96, 115, 0.10) 1px, transparent 1px),
-    rgb(213 194 218 / 92%);
-  background-size: 9px 9px, 9px 9px, 100% 100%;
+  background-color: rgb(213 194 218 / 92%);
   transform: rotate(8deg);
 }
 
@@ -2666,15 +2661,14 @@ a:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  border: 1px solid rgb(255 255 255 / 18%);
-  background: rgb(72 44 84 / 92%);
-  color: #fff;
+  background-color: #9dd8cf;
+  color: #29443f;
   text-align: center;
   transform: rotate(1deg);
 }
 
 .home-board-side-card strong {
-  color: #fff;
+  color: #29443f;
   font-size: 0.72rem;
 }
 
@@ -2685,7 +2679,7 @@ a:hover {
 
 .home-board-side-card small {
   margin-top: 0.55rem;
-  color: #fff;
+  color: #29443f;
   font-size: 0.52rem;
   line-height: 1.12;
 }
@@ -2696,13 +2690,7 @@ a:hover {
   width: 5.2rem;
   min-height: 5.4rem;
   padding: 0.65rem 0.35rem;
-  background: #c6bb68;
-  background-image:
-    linear-gradient(rgba(82, 96, 115, 0.13) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(82, 96, 115, 0.13) 1px, transparent 1px),
-    linear-gradient(145deg, rgb(255 255 255 / 28%), transparent 60%);
-  background-size: 8px 8px, 8px 8px, 100% 100%;
-  border: 1px solid rgb(72 51 64 / 12%);
+  background-color: #c6bb68;
   font-family: 'Segoe Print', 'Comic Sans MS', cursive;
   text-align: center;
   clip-path: polygon(2% 2%, 98% 0, 100% 95%, 92% 100%, 3% 97%, 0 8%);
@@ -2728,13 +2716,7 @@ a:hover {
   width: 5.3rem;
   min-height: 4.6rem;
   padding: 0.65rem 0.35rem;
-  background: #e6a5c7;
-  background-image:
-    linear-gradient(rgba(82, 96, 115, 0.11) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(82, 96, 115, 0.11) 1px, transparent 1px),
-    linear-gradient(145deg, rgb(255 255 255 / 32%), transparent 58%);
-  background-size: 8px 8px, 8px 8px, 100% 100%;
-  border: 1px solid rgb(72 51 64 / 12%);
+  background-color: #e6a5c7;
   font-family: 'Segoe Print', 'Comic Sans MS', cursive;
   text-align: center;
   clip-path: polygon(3% 0, 97% 4%, 100% 94%, 90% 100%, 1% 97%, 0 7%);
@@ -2764,12 +2746,6 @@ a:hover {
   justify-items: center;
   text-align: center;
   line-height: 1.05;
-  border: 1px solid rgb(72 51 64 / 12%);
-  background-image:
-    radial-gradient(circle at 18% 22%, rgb(255 255 255 / 38%) 0 1px, transparent 2px),
-    linear-gradient(rgba(82, 96, 115, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(82, 96, 115, 0.12) 1px, transparent 1px);
-  background-size: 11px 11px, 10px 10px, 10px 10px;
   clip-path: polygon(2% 3%, 98% 0, 100% 96%, 94% 100%, 4% 98%, 0 92%);
 }
 
@@ -2792,7 +2768,7 @@ a:hover {
 .home-board-trueque-note {
   top: 9.9rem;
   left: 2.9rem;
-  background: #7aa4b8;
+  background-color: #7aa4b8;
   color: #29343c;
   transform: rotate(-4deg);
 }
@@ -2800,14 +2776,14 @@ a:hover {
 .home-board-cabin-note {
   right: 4.45rem;
   bottom: -1.15rem;
-  background: #d0c96f;
+  background-color: #d0c96f;
   transform: rotate(3deg);
 }
 
 .home-board-gamer-note {
   top: 7.1rem;
   right: 5.1rem;
-  background: #a68ac1;
+  background-color: #a68ac1;
   color: #32283a;
   transform: rotate(5deg);
 }
@@ -2815,7 +2791,7 @@ a:hover {
 .home-board-notebook-note {
   top: 3.1rem;
   left: -1.15rem;
-  background: #d6df88;
+  background-color: #d6df88;
   color: #42472f;
   transform: rotate(-3deg);
 }
@@ -2823,7 +2799,7 @@ a:hover {
 .home-board-pet-note {
   left: 3.7rem;
   bottom: -0.95rem;
-  background: #efb68f;
+  background-color: #efb68f;
   color: #4d3328;
   transform: rotate(4deg);
 }
@@ -2831,7 +2807,7 @@ a:hover {
 .home-board-class-note {
   top: 10.2rem;
   right: 2.7rem;
-  background: #9dd8cf;
+  background-color: #9dd8cf;
   color: #29443f;
   transform: rotate(-5deg);
 }
@@ -3756,24 +3732,6 @@ body {
   background: var(--color-principal);
 }
 
-.home-board-note,
-.home-board-side-card,
-.home-board-lower-note,
-.home-board-bottom-note,
-.home-board-extra-note {
-  border-color: var(--color-borde);
-  background: #fff !important;
-  color: #171717;
-}
-
-.home-board-note strong,
-.home-board-side-card strong,
-.home-board-lower-note strong,
-.home-board-bottom-note strong,
-.home-board-extra-note strong {
-  color: var(--color-principal);
-}
-
 :root[data-theme='dark'] .home-page {
   background:
     radial-gradient(circle at 92% 14%, rgb(200 16 46 / 12%), transparent 18rem),
@@ -3830,23 +3788,10 @@ body {
 :root[data-theme='dark'] .home-listing-card,
 :root[data-theme='dark'] .home-category-card,
 :root[data-theme='dark'] .home-empty-listings,
-:root[data-theme='dark'] .home-board-note,
-:root[data-theme='dark'] .home-board-side-card,
-:root[data-theme='dark'] .home-board-lower-note,
-:root[data-theme='dark'] .home-board-bottom-note,
-:root[data-theme='dark'] .home-board-extra-note,
 :root[data-theme='dark'] .products-filter-panel {
   border-color: var(--color-borde);
   background: var(--color-superficie);
   color: var(--color-texto);
-}
-
-:root[data-theme='dark'] .home-board-note,
-:root[data-theme='dark'] .home-board-side-card,
-:root[data-theme='dark'] .home-board-lower-note,
-:root[data-theme='dark'] .home-board-bottom-note,
-:root[data-theme='dark'] .home-board-extra-note {
-  background: #2b2b2b !important;
 }
 
 :root[data-theme='dark'] .home-community .home-carousel-arrow {
@@ -3898,14 +3843,6 @@ body {
 :root[data-theme='dark'] .admin-product-filter,
 :root[data-theme='dark'] .admin-user-details,
 :root[data-theme='dark'] .admin-product-details {
-  color: var(--color-texto);
-}
-
-:root[data-theme='dark'] .home-board-note,
-:root[data-theme='dark'] .home-board-side-card,
-:root[data-theme='dark'] .home-board-lower-note,
-:root[data-theme='dark'] .home-board-bottom-note,
-:root[data-theme='dark'] .home-board-extra-note {
   color: var(--color-texto);
 }
 
