@@ -70,7 +70,7 @@ async function buscarPublicacionesVisibles(filtro = {}) {
     if (usuariosInactivos.length) {
         consulta.usuario = { $nin: usuariosInactivos };
     }
-    return Producto.find(consulta).populate('usuario', 'nombre correo activo');
+    return Producto.find(consulta).populate('usuario', 'nombre');
 }
 
 const crearProducto = async (req, res) => {
