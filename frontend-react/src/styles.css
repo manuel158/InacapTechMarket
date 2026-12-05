@@ -3474,17 +3474,29 @@ a:hover {
 }
 
 .theme-toggle {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
-  padding: 0.4rem 0.75rem;
+  padding: 0;
   margin-inline: 0.5rem;
   border: 1px solid rgb(255 255 255 / 55%);
   border-radius: 0.55rem;
   background: transparent;
   color: #fff;
   font: inherit;
-  font-size: 0.9rem;
-  font-weight: 650;
-  line-height: 1.35;
+}
+
+.theme-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
 }
 
 .theme-toggle:hover,
