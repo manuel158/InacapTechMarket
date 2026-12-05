@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../app/AuthContext.jsx';
 import { Feedback, SiteLayout } from '../components/SiteLayout.jsx';
 import { apiRequest } from '../services/api.js';
@@ -20,8 +20,106 @@ function otherParticipant(conversation, userId) {
     : conversation.seller;
 }
 
-export function ConversationsPage() {
+function ConversationSidebar({
+  conversations,
+  deletingId,
+  error,
+  loading,
+  onDelete,
+  selectedId,
+  userId
+}) {
+  const [search, setSearch] = useState('');
+  const normalizedSearch = search.trim().toLocaleLowerCase('es-CL');
+  const filteredConversations = conversations.filter(conversation => {
+    const participant = otherParticipant(conversation, userId);
+    const searchableText = [
+      participant?.nombre,
+      conversation.publication?.nombre,
+      conversation.lastMessage?.text
+    ].filter(Boolean).join(' ').toLocaleLowerCase('es-CL');
+    return searchableText.includes(normalizedSearch);
+  });
+
+  return (
+    <aside className="chat-sidebar" aria-label="Lista de chats">
+      <div className="chat-sidebar-heading">
+        <h2>Chat</h2>
+        <label className="chat-search">
+          <span aria-hidden="true">⌕</span>
+          <span className="visually-hidden">Buscar chats</span>
+          <input
+            type="search"
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+            placeholder="Buscar mensajes"
+          />
+        </label>
+      </div>
+      {error && <Feedback error={error} />}
+      <div className="chat-conversation-list">
+        {loading && <p className="chat-list-status" role="status">Cargando chats…</p>}
+        {!loading && !error && !conversations.length && (
+          <p className="chat-list-status">
+            Aún no tienes chats. Puedes iniciar uno desde una publicación.
+          </p>
+        )}
+        {!loading && conversations.length > 0 && !filteredConversations.length && (
+          <p className="chat-list-status">No hay chats que coincidan con tu búsqueda.</p>
+        )}
+        {filteredConversations.map(conversation => {
+          const participant = otherParticipant(conversation, userId);
+          const participantName = participant?.nombre || 'Usuario';
+          const isSelected = conversation._id === selectedId;
+          return (
+            <article
+              className={`chat-conversation-item${isSelected ? ' selected' : ''}`}
+              key={conversation._id}
+            >
+              <Link
+                aria-current={isSelected ? 'page' : undefined}
+                className="chat-conversation-link"
+                to={`/mensajes/${conversation._id}`}
+              >
+                <span className="chat-avatar" aria-hidden="true">
+                  {participantName.trim().charAt(0).toLocaleUpperCase('es-CL') || 'U'}
+                </span>
+                <span className="chat-conversation-copy">
+                  <span className="chat-conversation-topline">
+                    <strong>{participantName}</strong>
+                    <time dateTime={conversation.updatedAt}>
+                      {new Date(conversation.updatedAt).toLocaleDateString('es-CL')}
+                    </time>
+                  </span>
+                  <span className="chat-conversation-publication">
+                    {conversation.publication?.nombre || 'Publicación eliminada'}
+                  </span>
+                  <span className="chat-conversation-preview">
+                    {conversation.lastMessage?.text || 'Inicia la conversación'}
+                  </span>
+                </span>
+              </Link>
+              <button
+                aria-label={`Eliminar chat con ${participantName}`}
+                className="chat-delete-button"
+                disabled={deletingId === conversation._id}
+                onClick={() => onDelete(conversation._id)}
+                title="Eliminar chat"
+                type="button"
+              >
+                {deletingId === conversation._id ? '…' : '×'}
+              </button>
+            </article>
+          );
+        })}
+      </div>
+    </aside>
+  );
+}
+
+function useConversations(selectedId = '') {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [conversations, setConversations] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -61,6 +159,9 @@ export function ConversationsPage() {
         method: 'DELETE'
       });
       setConversations(current => current.filter(item => item._id !== conversationId));
+      if (conversationId === selectedId) {
+        navigate('/mensajes', { replace: true });
+      }
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -68,56 +169,53 @@ export function ConversationsPage() {
     }
   }
 
+  return {
+    conversations,
+    deletingId,
+    deleteConversation,
+    error,
+    loading
+  };
+}
+
+function ChatWorkspace({ children, selectedId = '' }) {
+  const { user } = useAuth();
+  const chatList = useConversations(selectedId);
+
   return (
     <SiteLayout>
-      <main className="container py-4">
-        <h1 className="mb-4">Mis conversaciones</h1>
-        {loading && <p role="status">Cargando conversaciones…</p>}
-        <Feedback error={error} />
-        {!loading && !error && !conversations.length && (
-          <p className="text-muted">Aún no tienes conversaciones. Puedes iniciar una desde una publicación.</p>
-        )}
-        <div className="list-group shadow-sm">
-          {conversations.map(conversation => {
-            const participant = otherParticipant(conversation, user.id);
-            const lastMessage = conversation.lastMessage;
-            return (
-              <div className="list-group-item py-3" key={conversation._id}>
-                <div className="d-flex align-items-center gap-3">
-                  <Link
-                    className="flex-grow-1 text-decoration-none text-reset"
-                    to={`/mensajes/${conversation._id}`}
-                  >
-                    <div className="d-flex justify-content-between gap-3">
-                      <div>
-                        <strong>{participant?.nombre || 'Usuario'}</strong>
-                        <div>{conversation.publication?.nombre || 'Publicación eliminada'}</div>
-                        <small className="text-muted">
-                          {lastMessage?.text || 'Inicia la conversación'}
-                        </small>
-                      </div>
-                      <small className="text-muted text-nowrap">
-                        {new Date(conversation.updatedAt).toLocaleDateString('es-CL')}
-                      </small>
-                    </div>
-                  </Link>
-                  <button
-                    className="btn btn-outline-danger btn-sm text-nowrap"
-                    type="button"
-                    disabled={deletingId === conversation._id}
-                    onClick={() => deleteConversation(conversation._id)}
-                    aria-label={`Eliminar conversación con ${participant?.nombre || 'Usuario'}`}
-                  >
-                    {deletingId === conversation._id ? 'Eliminando…' : 'Eliminar'}
-                  </button>
-                </div>
+      <main className="container py-4 chat-page">
+        <h1 className="visually-hidden">Chat</h1>
+        <div className={`chat-workspace${selectedId ? ' chat-workspace-selected' : ' chat-workspace-list-only'}`}>
+          <ConversationSidebar
+            {...chatList}
+            onDelete={chatList.deleteConversation}
+            selectedId={selectedId}
+            userId={user.id}
+          />
+          <section className="chat-pane" aria-label="Conversación">
+            {selectedId && (
+              <Link to="/mensajes" className="chat-back-link chat-mobile-back">
+                <span aria-hidden="true">←</span>
+                Volver a la lista
+              </Link>
+            )}
+            {children || (
+              <div className="chat-empty-state">
+                <span className="chat-empty-icon" aria-hidden="true">✉</span>
+                <h2>Selecciona un chat</h2>
+                <p>Elige una conversación de la lista para ver tus mensajes.</p>
               </div>
-            );
-          })}
+            )}
+          </section>
         </div>
       </main>
     </SiteLayout>
   );
+}
+
+export function ConversationsPage() {
+  return <ChatWorkspace />;
 }
 
 export function ConversationPage() {
@@ -258,77 +356,87 @@ export function ConversationPage() {
   const participant = conversation ? otherParticipant(conversation, user.id) : null;
 
   return (
-    <SiteLayout>
-      <main className="container py-4">
-        <Link to="/mensajes" className="chat-back-link">
-          <span aria-hidden="true">←</span>
-          Volver a mis conversaciones
-        </Link>
-        {conversation && (
-          <section className="card shadow-sm mt-3 chat-panel">
-            <header className="card-header d-flex justify-content-between align-items-center gap-3">
-              <div>
-                <h1 className="h5 mb-1">{participant?.nombre || 'Usuario'}</h1>
-                <span className="text-muted">
-                  {conversation.publication?.nombre || 'Publicación eliminada'}
-                </span>
-              </div>
-              <span className={`badge ${connected ? 'bg-success' : 'bg-secondary'}`}>
-                {connected ? 'En línea' : 'Conectando…'}
+    <ChatWorkspace selectedId={id}>
+      {conversation && (
+        <section className="chat-conversation">
+          <header className="chat-conversation-header">
+            <div className="chat-conversation-title">
+              <span className="chat-avatar" aria-hidden="true">
+                {participant?.nombre?.trim().charAt(0).toLocaleUpperCase('es-CL') || 'U'}
               </span>
-            </header>
-            <div className="chat-messages" aria-live="polite">
-              {messages.map(message => {
-                const senderId = message.sender?._id || message.sender;
-                const mine = String(senderId) === String(user.id);
-                return (
-                  <div
-                    className={`chat-message ${mine ? 'chat-message-mine' : 'chat-message-theirs'}`}
-                    key={message._id}
-                  >
-                    <span>{message.text}</span>
-                    <time dateTime={message.createdAt}>
-                      {new Date(message.createdAt).toLocaleString('es-CL', {
-                        dateStyle: 'short',
-                        timeStyle: 'short'
-                      })}
-                    </time>
-                  </div>
-                );
-              })}
-              {!loading && !messages.length && (
-                <p className="text-center text-muted my-auto">Envía el primer mensaje para iniciar la conversación.</p>
-              )}
-              <div ref={messagesEndRef} />
+              <div className="chat-conversation-heading">
+                <h2>{participant?.nombre || 'Usuario'}</h2>
+                <p>{conversation.publication?.nombre || 'Publicación eliminada'}</p>
+              </div>
             </div>
-            <div className="card-body">
-              {loading && <p role="status">Cargando conversación…</p>}
-              <Feedback error={error} />
-              <form className="d-flex gap-2 mt-3" onSubmit={sendMessage}>
-                <label className="visually-hidden" htmlFor="chat-message">Mensaje</label>
-                <input
-                  className="form-control"
-                  id="chat-message"
-                  value={text}
-                  onChange={event => setText(event.target.value)}
-                  maxLength={2000}
-                  placeholder="Escribe un mensaje…"
-                  autoComplete="off"
-                  disabled={!connected || sending}
-                  required
-                />
-                <button className="btn btn-primary" disabled={!connected || sending || !text.trim()}>
-                  {sending ? 'Enviando…' : 'Enviar'}
-                </button>
-              </form>
-            </div>
-          </section>
-        )}
-        {!loading && !conversation && !error && (
-          <p className="mt-4 text-muted">No se encontró la conversación.</p>
-        )}
-        {!conversation && error && <Feedback error={error} />}
-      </main>
-    </SiteLayout>
+            <span className={`badge ${connected ? 'bg-success' : 'bg-secondary'}`}>
+              {connected ? 'En línea' : 'Conectando…'}
+            </span>
+          </header>
+          <div className="chat-messages" aria-live="polite">
+            {messages.map(message => {
+              const senderId = message.sender?._id || message.sender;
+              const mine = String(senderId) === String(user.id);
+              return (
+                <div
+                  className={`chat-message ${mine ? 'chat-message-mine' : 'chat-message-theirs'}`}
+                  key={message._id}
+                >
+                  <span>{message.text}</span>
+                  <time dateTime={message.createdAt}>
+                    {new Date(message.createdAt).toLocaleString('es-CL', {
+                      dateStyle: 'short',
+                      timeStyle: 'short'
+                    })}
+                  </time>
+                </div>
+              );
+            })}
+            {!loading && !messages.length && (
+              <p className="text-center text-muted my-auto">
+                Envía el primer mensaje para iniciar la conversación.
+              </p>
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+          <div className="chat-composer">
+            {loading && <p role="status">Cargando conversación…</p>}
+            <Feedback error={error} />
+            <form className="chat-compose-form" onSubmit={sendMessage}>
+              <label className="visually-hidden" htmlFor="chat-message">Mensaje</label>
+              <input
+                className="form-control"
+                id="chat-message"
+                value={text}
+                onChange={event => setText(event.target.value)}
+                maxLength={2000}
+                placeholder="Escribe un mensaje…"
+                autoComplete="off"
+                disabled={!connected || sending}
+                required
+              />
+              <button
+                className="btn btn-primary"
+                disabled={!connected || sending || !text.trim()}
+              >
+                {sending ? 'Enviando…' : 'Enviar'}
+              </button>
+            </form>
+          </div>
+        </section>
+      )}
+      {loading && !conversation && (
+        <div className="chat-empty-state" role="status">
+          <p>Cargando conversación…</p>
+        </div>
+      )}
+      {!loading && !conversation && (
+        <div className="chat-empty-state">
+          {error
+            ? <Feedback error={error} />
+            : <p>No se encontró la conversación.</p>}
+        </div>
+      )}
+    </ChatWorkspace>
   );
 }

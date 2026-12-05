@@ -126,7 +126,7 @@ function PageBackButton() {
 function showPageBackButton(pathname) {
   if (pathname === '/') return false;
   return !/^\/productos\/[^/]+$/.test(pathname) &&
-    !/^\/mensajes\/[^/]+$/.test(pathname);
+    !/^\/mensajes(?:\/[^/]+)?$/.test(pathname);
 }
 
 function SiteBrand() {
@@ -202,7 +202,7 @@ function SiteFooter({ user }) {
           </div>
           <div>
             <h2>Participa</h2>
-            {user && <Link to="/mensajes">Conversaciones</Link>}
+            {user && <Link to="/mensajes">Chat</Link>}
             {user && <Link to="/perfil">Mi perfil</Link>}
             <Link to={user ? '/publicar' : '/registro'}>
               {user ? 'Crear publicación' : 'Crear una cuenta'}
@@ -374,7 +374,7 @@ export function SiteLayout({ children }) {
               )}
               {user && (
                 <NavLink className="nav-link" to="/mensajes">
-                  Conversaciones
+                  Chat
                   {unreadCount > 0 && (
                     <span className="badge rounded-pill bg-danger ms-2" aria-label={`${unreadCount} mensajes sin leer`}>
                       {unreadCount > 99 ? '99+' : unreadCount}
