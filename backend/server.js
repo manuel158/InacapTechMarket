@@ -10,6 +10,8 @@ const adminRoutes =
 require('./routes/adminRoutes');
 const chatRoutes =
 require('./routes/chatRoutes');
+const offerRoutes =
+require('./routes/offerRoutes');
 
 const express = require('express');
 const http = require('http');
@@ -88,6 +90,7 @@ app.use('/api/productos', productoRoutes);
 
 app.use('/api/admin', adminRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/ofertas', offerRoutes);
 
 app.use((error, req, res, next) => {
     if (error.type === 'entity.too.large') {

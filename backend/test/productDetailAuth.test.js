@@ -24,7 +24,16 @@ const usuarioMock = {
 };
 const productoMock = {
     findById() {
-        return { select: async () => product };
+        return {
+            select() {
+                return this;
+            },
+            populate(path, fields) {
+                assert.equal(path, 'usuario');
+                assert.equal(fields, 'nombre');
+                return Promise.resolve(product);
+            }
+        };
     }
 };
 

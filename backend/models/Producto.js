@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const categorias = require('../../shared/categories.json');
+const publicationStatusOptions = require('../../shared/publicationStatusOptions.json');
 
 const categoriasPermitidas = [
     ...Object.keys(categorias),
@@ -30,6 +31,12 @@ const condicionesProducto = [
     'usado-excelente',
     'usado-buen-estado',
     'usado-aceptable'
+];
+const etiquetasInactividad = [
+    ...new Set(
+        Object.values(publicationStatusOptions)
+            .flatMap(opcionesCategoria => Object.values(opcionesCategoria).flat())
+    )
 ];
 
 const productoSchema = new mongoose.Schema({
@@ -109,6 +116,12 @@ const productoSchema = new mongoose.Schema({
         type: String,
         enum: ['pendiente', 'aprobada', 'rechazada', 'pausada'],
         default: undefined
+    },
+
+    etiquetaInactividad: {
+        type: String,
+        enum: ['', ...etiquetasInactividad],
+        default: ''
     },
 
     motivoRechazo: {

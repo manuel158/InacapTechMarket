@@ -1,0 +1,39 @@
+{
+  "Trueques": {
+    "default": ["Intercambio realizado", "No disponible", "Inactivo"]
+  },
+  "Servicios Estudiantiles": {
+    "default": ["Servicio realizado", "No disponible", "Inactivo"]
+  },
+  "Avisos y Oportunidades": {
+    "Trabajos part-time": ["Vacante cubierta", "Oportunidad finalizada", "Inactivo"],
+    "Eventos universitarios": ["Evento realizado", "Evento cancelado", "Inactivo"],
+    "Convocatorias académicas": ["Convocatoria cerrada", "Oportunidad finalizada", "Inactivo"],
+    "default": ["Oportunidad finalizada", "Inactivo"]
+  },
+  "Objetos Perdidos y Encontrados": {
+    "Objetos perdidos": ["Objeto encontrado", "Búsqueda finalizada", "Inactivo"],
+    "Objetos encontrados": ["Objeto entregado", "Búsqueda finalizada", "Inactivo"],
+    "default": ["Búsqueda finalizada", "Inactivo"]
+  },
+  "Vivienda y arriendo de cabañas": {
+    "Cabaña en arriendo": ["Arrendada", "No disponible", "Inactivo"],
+    "Arriendo de habitaciones": ["Habitación arrendada", "No disponible", "Inactivo"],
+    "Búsqueda de habitaciones en arriendo": ["Alojamiento encontrado", "Búsqueda finalizada", "Inactivo"],
+    "Búsqueda de compañera/o de piso": ["Compañera/o encontrado", "Búsqueda finalizada", "Inactivo"],
+    "default": ["No disponible", "Inactivo"]
+  },
+  "Comunidad y Recreación": {
+    "default": ["Evento realizado", "Actividad cancelada", "Inactivo"]
+  },
+  "Juegos": {
+    "default": ["Intercambio realizado", "No disponible", "Inactivo"]
+  },
+  "Todo mascotas": {
+    "Mascotas en adopción": ["Adoptada", "Hogar encontrado", "Inactivo"],
+    "Busco adoptar una mascota": ["Ya adopté", "Búsqueda finalizada", "Inactivo"],
+    "Mascota perdida": ["Mascota encontrada", "Reunida con su familia", "Búsqueda finalizada", "Inactivo"],
+    "Mascota encontrada": ["Devuelta a su hogar", "Reunida con su familia", "Inactivo"],
+    "default": ["Búsqueda finalizada", "Inactivo"]
+  }
+}

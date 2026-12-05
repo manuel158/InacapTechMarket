@@ -6,6 +6,7 @@ const {
     crearProducto,
     obtenerProductos,
     obtenerProductoPorId,
+    obtenerPerfilPublico,
     obtenerPorCategoria,
     obtenerMisProductos,
     eliminarMiProducto,
@@ -37,6 +38,7 @@ router.put(
 );
 router.get('/', obtenerProductos);
 router.get('/mis-publicaciones', protegerRuta, obtenerMisProductos);
+router.get('/perfil-publico/:id', obtenerPerfilPublico);
 router.get('/categoria/:categoria', obtenerPorCategoria);
 router.get('/:id', autenticarOpcional, obtenerProductoPorId);
 

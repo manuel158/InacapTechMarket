@@ -1,0 +1,148 @@
+const mongoose = require('mongoose');
+const Oferta = require('../models/Oferta');
+const Producto = require('../models/Producto');
+const Usuario = require('../models/Usuario');
+const {
+    notificarNuevaOferta,
+    notificarRespuestaOferta
+} = require('../utils/offerNotifications');
+
+function publicacionDisponible(producto) {
+    return (!producto.estado || producto.estado === 'aprobada') &&
+        !producto.etiquetaInactividad;
+}
+
+async function crearOferta(req, res) {
+    try {
+        const { publicacionId } = req.params;
+        if (!mongoose.isValidObjectId(publicacionId)) {
+            return res.status(400).json({ mensaje: 'La publicación no es válida' });
+        }
+
+        const producto = await Producto.findById(publicacionId);
+        if (!producto || !producto.usuario || !publicacionDisponible(producto)) {
+            return res.status(404).json({ mensaje: 'La publicación no está disponible' });
+        }
+        if (producto.usuario.toString() === req.usuario._id.toString()) {
+            return res.status(400).json({ mensaje: 'No puedes hacer una oferta en tu propia publicación' });
+        }
+
+        const publicanteActivo = await Usuario.exists({
+            _id: producto.usuario,
+            activo: { $ne: false }
+        });
+        if (!publicanteActivo) {
+            return res.status(404).json({ mensaje: 'La publicación no está disponible' });
+        }
+
+        const cuerpo = req.body || {};
+        const montoVacio = cuerpo.monto === undefined ||
+            cuerpo.monto === null ||
+            cuerpo.monto === '';
+        const monto = montoVacio ? null : Number(cuerpo.monto);
+        const trueque = typeof cuerpo.trueque === 'string'
+            ? cuerpo.trueque.trim()
+            : '';
+
+        if (
+            (!montoVacio && (!Number.isFinite(monto) || monto < 1)) ||
+            (!monto && !trueque) ||
+            trueque.length > 500
+        ) {
+            return res.status(400).json({
+                mensaje: 'Ingresa un monto válido o describe el trueque (máximo 500 caracteres)'
+            });
+        }
+
+        const oferta = await Oferta.create({
+            producto: producto._id,
+            remitente: req.usuario._id,
+            publicante: producto.usuario,
+            monto,
+            trueque
+        });
+
+        void notificarNuevaOferta({
+            ...oferta.toObject(),
+            nombreProducto: producto.nombre
+        });
+
+        return res.status(201).json(oferta);
+    } catch (error) {
+        console.error('Error al crear oferta:', error);
+        return res.status(500).json({
+            mensaje: 'No se pudo enviar la oferta'
+        });
+    }
+}
+
+async function obtenerMisOfertas(req, res) {
+    try {
+        const ofertas = await Oferta.find({
+            $or: [
+                { remitente: req.usuario._id },
+                { publicante: req.usuario._id }
+            ]
+        })
+            .populate('producto', 'nombre imagen etiquetaInactividad')
+            .populate('remitente', 'nombre')
+            .populate('publicante', 'nombre')
+            .sort({ createdAt: -1 });
+
+        return res.json(ofertas);
+    } catch (error) {
+        console.error('Error al cargar ofertas:', error);
+        return res.status(500).json({
+            mensaje: 'No se pudieron cargar las ofertas'
+        });
+    }
+}
+
+async function responderOferta(req, res) {
+    try {
+        const { id } = req.params;
+        const { respuesta } = req.body || {};
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ mensaje: 'La oferta no es válida' });
+        }
+        if (!['aceptada', 'rechazada'].includes(respuesta)) {
+            return res.status(400).json({ mensaje: 'Selecciona aceptar o rechazar la oferta' });
+        }
+
+        const oferta = await Oferta.findById(id);
+        if (!oferta || oferta.publicante.toString() !== req.usuario._id.toString()) {
+            return res.status(404).json({ mensaje: 'No se encontró la oferta' });
+        }
+        if (oferta.estado !== 'pendiente') {
+            return res.status(409).json({ mensaje: 'Esta oferta ya fue respondida' });
+        }
+
+        const actualizada = await Oferta.findOneAndUpdate(
+            { _id: id, publicante: req.usuario._id, estado: 'pendiente' },
+            { $set: { estado: respuesta, respondidaEn: new Date() } },
+            { new: true }
+        );
+        if (!actualizada) {
+            return res.status(409).json({ mensaje: 'Esta oferta ya fue respondida' });
+        }
+
+        const producto = await Producto.findById(actualizada.producto).select('nombre');
+        void notificarRespuestaOferta({
+            ...actualizada.toObject(),
+            nombreProducto: producto?.nombre || 'una publicación'
+        });
+
+        return res.json(actualizada);
+    } catch (error) {
+        console.error('Error al responder oferta:', error);
+        return res.status(500).json({
+            mensaje: 'No se pudo responder la oferta'
+        });
+    }
+}
+
+module.exports = {
+    crearOferta,
+    obtenerMisOfertas,
+    responderOferta
+};

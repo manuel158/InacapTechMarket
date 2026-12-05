@@ -1,7 +1,9 @@
+const mongoose = require('mongoose');
 const Producto = require('../models/Producto');
 const Usuario = require('../models/Usuario');
 const categorias = require('../../shared/categories.json');
 const { notificarNuevaPublicacionPendiente } = require('../utils/adminNotifications');
+const { obtenerOpcionesEtiqueta } = require('../utils/publicationStatusOptions');
 const condicionesProducto = [
     'nuevo',
     'usado-excelente',
@@ -188,7 +190,8 @@ const obtenerProductoPorId = async (req, res) => {
 
         const producto =
             await Producto.findById(req.params.id)
-                .select('+motivoRechazo');
+                .select('+motivoRechazo')
+                .populate('usuario', 'nombre');
 
         if (!producto) {
             return res.status(404).json({
@@ -196,15 +199,17 @@ const obtenerProductoPorId = async (req, res) => {
             });
         }
 
+        const publicadorId = producto.usuario?._id || producto.usuario;
         const propietario = req.usuario &&
-            producto.usuario?.toString() === req.usuario._id.toString();
+            publicadorId?.toString() === req.usuario._id.toString();
         const administrador = req.usuario?.rol === 'admin';
         const usuarioActivo = administrador || await Usuario.exists({
-            _id: producto.usuario,
+            _id: publicadorId,
             activo: { $ne: false }
         });
         const publicacionVisible = producto.estado === 'aprobada' ||
-            producto.estado === undefined;
+            producto.estado === undefined ||
+            (producto.estado === 'pausada' && producto.etiquetaInactividad);
         if ((!publicacionVisible || !usuarioActivo) && !propietario && !administrador) {
             return res.status(404).json({
                 mensaje: 'Producto no encontrado'
@@ -221,6 +226,53 @@ const obtenerProductoPorId = async (req, res) => {
 
     }
 
+};
+
+const obtenerPerfilPublico = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(404).json({
+                mensaje: 'No se encontró el perfil'
+            });
+        }
+
+        const publicador = await Usuario.findOne({
+            _id: id,
+            activo: { $ne: false }
+        }).select('nombre');
+
+        if (!publicador) {
+            return res.status(404).json({
+                mensaje: 'No se encontró el perfil'
+            });
+        }
+
+        const publicaciones = await Producto.find({
+            usuario: publicador._id,
+            $or: [
+                { estado: 'aprobada' },
+                { estado: { $exists: false } },
+                {
+                    estado: 'pausada',
+                    etiquetaInactividad: { $exists: true, $ne: '' }
+                }
+            ]
+        }).sort({ createdAt: -1 });
+
+        return res.json({
+            publicador: {
+                _id: publicador._id,
+                nombre: publicador.nombre
+            },
+            publicaciones
+        });
+    } catch (error) {
+        console.error('Error al cargar perfil público:', error);
+        return res.status(500).json({
+            mensaje: 'No se pudo cargar el perfil'
+        });
+    }
 };
 
 const obtenerPorCategoria =
@@ -372,6 +424,7 @@ const actualizarMiProducto = async (req, res) => {
         producto.sePermutaPor = req.body.sePermutaPor || '';
         producto.detalleCategoria = req.body.detalleCategoria || '';
         producto.estado = 'pendiente';
+        producto.etiquetaInactividad = '';
         producto.motivoRechazo = '';
         producto.revisadoEn = null;
         producto.revisadoPor = null;
@@ -456,9 +509,26 @@ const actualizarEstadoMiProducto = async (req, res) => {
 
         if ((!producto.estado || producto.estado === 'aprobada') &&
             estadoSolicitado === 'pausada') {
+            const etiqueta = typeof req.body?.etiquetaInactividad === 'string'
+                ? req.body.etiquetaInactividad.trim()
+                : '';
+            const opciones = obtenerOpcionesEtiqueta(
+                producto.categoria,
+                producto.subcategoria
+            );
+            if (
+                req.body?.etiquetaInactividad !== undefined &&
+                !opciones.includes(etiqueta)
+            ) {
+                return res.status(400).json({
+                    mensaje: 'Selecciona una etiqueta válida para esta categoría'
+                });
+            }
             producto.estado = 'pausada';
+            producto.etiquetaInactividad = etiqueta;
         } else if (producto.estado === 'pausada' && estadoSolicitado === 'aprobada') {
             producto.estado = 'aprobada';
+            producto.etiquetaInactividad = '';
         } else {
             return res.status(400).json({
                 mensaje: 'Solo puedes pausar una publicación aprobada o reactivar una pausada'
@@ -478,6 +548,7 @@ module.exports = {
     crearProducto,
     obtenerProductos,
     obtenerProductoPorId,
+    obtenerPerfilPublico,
     obtenerPorCategoria,
     obtenerMisProductos,
     eliminarMiProducto,

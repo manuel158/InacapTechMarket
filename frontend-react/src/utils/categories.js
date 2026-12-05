@@ -1,4 +1,5 @@
 import categories from '../../../shared/categories.json';
+import publicationStatusOptions from '../../../shared/publicationStatusOptions.json';
 
 const legacyCategories = {
   'Material Académico': 'Trueques',
@@ -102,4 +103,13 @@ export function getProductCategory(product) {
     categoria: product.categoria,
     subcategoria: product.subcategoria || ''
   };
+}
+
+export function getPublicationStatusOptions(category, subcategory) {
+  const normalized = getProductCategory({
+    categoria: category,
+    subcategoria: subcategory
+  });
+  const options = publicationStatusOptions[normalized.categoria];
+  return options?.[normalized.subcategoria] || options?.default || [];
 }

@@ -12,6 +12,7 @@ const ConversationsPage = lazy(() => import('./pages/ChatPages.jsx').then(module
 const LoginPage = lazy(() => import('./pages/AuthPages.jsx').then(module => ({
   default: module.LoginPage
 })));
+const OffersPage = lazy(() => import('./pages/OfferPages.jsx'));
 const PasswordRecoveryPage = lazy(() => import('./pages/AuthPages.jsx').then(module => ({
   default: module.PasswordRecoveryPage
 })));
@@ -28,6 +29,9 @@ const MyListingsPage = lazy(() => import('./pages/ProductPages.jsx').then(module
 })));
 const ProductDetailPage = lazy(() => import('./pages/ProductPages.jsx').then(module => ({
   default: module.ProductDetailPage
+})));
+const PublicPublisherPage = lazy(() => import('./pages/ProductPages.jsx').then(module => ({
+  default: module.PublicPublisherPage
 })));
 const ProductFormPage = lazy(() => import('./pages/ProductPages.jsx').then(module => ({
   default: module.ProductFormPage
@@ -58,10 +62,12 @@ export default function App() {
         <Route path="/recuperar-password" element={<PasswordRecoveryPage />} />
         <Route path="/productos" element={<ProductsPage />} />
         <Route path="/productos/:id" element={<ProductDetailPage />} />
+        <Route path="/perfil-publico/:id" element={<PublicPublisherPage />} />
         <Route element={<RequireAuth />}>
           <Route path="/perfil" element={<ProfilePage />} />
           <Route path="/mensajes" element={<ConversationsPage />} />
           <Route path="/mensajes/:id" element={<ConversationPage />} />
+          <Route path="/mis-ofertas" element={<OffersPage />} />
           <Route path="/mis-publicaciones" element={<MyListingsPage />} />
           <Route path="/publicar" element={<ProductFormPage />} />
           <Route path="/publicar/:id/editar" element={<ProductFormPage />} />

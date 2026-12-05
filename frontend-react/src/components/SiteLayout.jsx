@@ -274,6 +274,7 @@ export function SiteLayout({ children }) {
                   )}
                 </NavLink>
               )}
+              {user && <NavLink className="nav-link" to="/mis-ofertas">Mis ofertas</NavLink>}
               {user && <NavLink className="nav-link" to="/publicar">Publicar</NavLink>}
               {user && <NavLink className="nav-link" to="/mis-publicaciones">Mis publicaciones</NavLink>}
               {user && <NavLink className="nav-link" to="/perfil">Mi perfil</NavLink>}

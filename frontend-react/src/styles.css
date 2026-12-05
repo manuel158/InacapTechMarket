@@ -185,9 +185,42 @@ h1 {
   position: relative;
 }
 
-.card-detalle-imagen > img {
+.card-detalle-imagen > img,
+.product-detail-image-wrap > img {
   object-fit: cover;
   background: var(--color-papel-tostado);
+}
+
+.product-card-image-wrap,
+.product-detail-image-wrap {
+  position: relative;
+}
+
+.product-card-image-wrap > .imagen-publicacion {
+  display: block;
+}
+
+.product-detail-image-wrap {
+  height: 100%;
+}
+
+.product-detail-image-wrap > img {
+  width: 100%;
+}
+
+.publication-image-status {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  transform: translateY(-50%);
+  background: rgb(0 0 0 / 86%);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .detalle-miniaturas {
@@ -339,6 +372,10 @@ h1 {
   padding: 0.35rem 0.4rem;
   font-size: 0.82rem;
   line-height: 1.15;
+}
+
+.publication-card-actions .form-select {
+  grid-column: 1 / -1;
 }
 
 .card-producto .badge,

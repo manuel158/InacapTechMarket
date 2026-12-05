@@ -177,8 +177,10 @@ const iniciarConversacion = async (req, res) => {
             });
         }
 
-        if (publicacion.estado &&
-            publicacion.estado !== 'aprobada') {
+        if (
+            (publicacion.estado && publicacion.estado !== 'aprobada') ||
+            publicacion.etiquetaInactividad
+        ) {
             return res.status(404).json({
                 mensaje: 'No se encontró la publicación'
             });

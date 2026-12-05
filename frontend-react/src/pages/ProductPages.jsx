@@ -7,6 +7,7 @@ import {
   categoryNames,
   categorySubcategories,
   getCategoryDetails,
+  getPublicationStatusOptions,
   getProductCategory
 } from '../utils/categories.js';
 
@@ -98,21 +99,28 @@ function ProductCard({ product, mine = false, onDelete, onStatusChange }) {
     rechazada: 'Rechazada',
     pausada: 'Pausada'
   };
+  const inactiveLabel = product.etiquetaInactividad || '';
+  const statusOptions = getPublicationStatusOptions(categoria, subcategoria);
 
   const card = (
     <article className={`card shadow-sm h-100 ${mine ? 'card-publicacion' : 'card-producto'}`}>
-      <img
-        src={productImages(product)[0]}
-        className="imagen-publicacion card-img-top"
-        alt={product.nombre}
-      />
+      <div className="product-card-image-wrap">
+        <img
+          src={productImages(product)[0]}
+          className="imagen-publicacion card-img-top"
+          alt={product.nombre}
+        />
+        {inactiveLabel && (
+          <span className="publication-image-status">{inactiveLabel}</span>
+        )}
+      </div>
       <div className="card-body">
         <span className="badge product-category-badge mb-2">
           {categoria}{subcategoria ? ` · ${subcategoria}` : ''}
         </span>
         {mine && (
           <span className={`badge ms-2 mb-2 ${status === 'aprobada' ? 'bg-success' : status === 'rechazada' ? 'bg-danger' : 'bg-secondary'}`}>
-            {statusLabels[status] || status}
+            {inactiveLabel || statusLabels[status] || status}
           </span>
         )}
         <h2 className="h5 card-title">{product.nombre}</h2>
@@ -140,15 +148,31 @@ function ProductCard({ product, mine = false, onDelete, onStatusChange }) {
               Editar
             </Link>
             {['aprobada', 'pausada'].includes(status) && (
-              <button
-                className="btn btn-outline-secondary"
-                onClick={() => onStatusChange(
-                  product._id,
-                  status === 'aprobada' ? 'pausada' : 'aprobada'
+              <>
+                <select
+                  className="form-select"
+                  aria-label={`Elegir etiqueta para ${product.nombre}`}
+                  value={inactiveLabel}
+                  onChange={event => {
+                    if (event.target.value) {
+                      onStatusChange(product._id, 'pausada', event.target.value);
+                    }
+                  }}
+                >
+                  <option value="">Marcar como…</option>
+                  {statusOptions.map(option => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+                {status === 'pausada' && (
+                  <button
+                    className="btn btn-outline-secondary"
+                    onClick={() => onStatusChange(product._id, 'aprobada')}
+                  >
+                    Reactivar publicación
+                  </button>
                 )}
-              >
-                {status === 'aprobada' ? 'Pausar publicación' : 'Reanudar publicación'}
-              </button>
+              </>
             )}
             <button className="btn btn-danger" onClick={() => onDelete(product._id)}>
               Eliminar
@@ -376,6 +400,12 @@ export function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [chatBusy, setChatBusy] = useState(false);
   const [chatError, setChatError] = useState('');
+  const [offerOpen, setOfferOpen] = useState(false);
+  const [offerAmount, setOfferAmount] = useState('');
+  const [offerTrade, setOfferTrade] = useState('');
+  const [offerBusy, setOfferBusy] = useState(false);
+  const [offerError, setOfferError] = useState('');
+  const [offerSuccess, setOfferSuccess] = useState('');
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewError, setReviewError] = useState('');
 
@@ -384,6 +414,11 @@ export function ProductDetailPage() {
     setError('');
     setProduct(null);
     setShowReferenceValue(false);
+    setOfferOpen(false);
+    setOfferAmount('');
+    setOfferTrade('');
+    setOfferError('');
+    setOfferSuccess('');
     apiRequest(`/api/productos/${encodeURIComponent(id)}`)
       .then(data => {
         setProduct(data);
@@ -398,6 +433,7 @@ export function ProductDetailPage() {
   const isAdmin = user?.rol === 'admin';
   const canReview = fromAdmin && isAdmin && product?.estado === 'pendiente';
   const canContact = product &&
+    !product.etiquetaInactividad &&
     (product.estado === 'aprobada' || product.estado === undefined);
   const images = product ? productImages(product) : [];
   const productCategory = product ? getProductCategory(product) : null;
@@ -418,6 +454,32 @@ export function ProductDetailPage() {
       setChatError(requestError.message);
     } finally {
       setChatBusy(false);
+    }
+  }
+
+  async function submitOffer(event) {
+    event.preventDefault();
+    setOfferError('');
+    setOfferSuccess('');
+    if (!offerAmount && !offerTrade.trim()) {
+      setOfferError('Indica un monto, un trueque o ambas cosas.');
+      return;
+    }
+
+    setOfferBusy(true);
+    try {
+      await apiPost(`/api/ofertas/publicacion/${encodeURIComponent(id)}`, {
+        monto: offerAmount || null,
+        trueque: offerTrade
+      });
+      setOfferSuccess('Oferta enviada. Podrás revisar la respuesta en Mis ofertas.');
+      setOfferAmount('');
+      setOfferTrade('');
+      setOfferOpen(false);
+    } catch (requestError) {
+      setOfferError(requestError.message);
+    } finally {
+      setOfferBusy(false);
     }
   }
 
@@ -476,7 +538,14 @@ export function ProductDetailPage() {
           <div className="card shadow-lg border-0 product-detail-card">
             <div className="row g-0 product-detail-row">
               <div className="col-md-6 card-detalle-imagen">
-                <img className="img-fluid h-100 w-100" src={images[activeImage]} alt={product.nombre} />
+                <div className="product-detail-image-wrap">
+                  <img className="img-fluid h-100 w-100" src={images[activeImage]} alt={product.nombre} />
+                  {product.etiquetaInactividad && (
+                    <span className="publication-image-status">
+                      {product.etiquetaInactividad}
+                    </span>
+                  )}
+                </div>
                 {images.length > 1 && (
                   <div className="detalle-miniaturas" aria-label="Fotos de la publicación">
                     {images.map((image, index) => (
@@ -505,7 +574,10 @@ export function ProductDetailPage() {
                   <h2 className="card-title">{product.nombre}</h2>
                   {product.usuario?.nombre && (
                     <p className="text-muted mb-3">
-                      Publicado por {product.usuario.nombre}
+                      Publicado por{' '}
+                      <Link to={`/perfil-publico/${encodeURIComponent(publicadorId)}`}>
+                        {product.usuario.nombre}
+                      </Link>
                     </p>
                   )}
                   {productConditionLabel(product.condicion) && (
@@ -569,6 +641,7 @@ export function ProductDetailPage() {
                     </div>
                   )}
                   <Feedback error={chatError} />
+                  <Feedback error={offerError} success={offerSuccess} />
                   {canReview && <Feedback error={reviewError} />}
                   <div className="product-detail-actions d-grid gap-2 mt-auto">
                     {fromMine && (
@@ -577,13 +650,62 @@ export function ProductDetailPage() {
                       </Link>
                     )}
                     {user && !isOwner && canContact && (
-                      <button
-                        className="btn btn-primary"
-                        onClick={startChat}
-                        disabled={chatBusy}
-                      >
-                        {chatBusy ? 'Abriendo chat…' : 'Enviar mensaje'}
-                      </button>
+                      <>
+                        <button
+                          className="btn btn-primary"
+                          onClick={startChat}
+                          disabled={chatBusy}
+                        >
+                          {chatBusy ? 'Abriendo chat…' : 'Enviar mensaje'}
+                        </button>
+                        <button
+                          className="btn btn-outline-primary"
+                          type="button"
+                          onClick={() => {
+                            setOfferOpen(open => !open);
+                            setOfferError('');
+                          }}
+                        >
+                          Enviar oferta
+                        </button>
+                        {offerOpen && (
+                          <form className="card card-body text-start gap-3" onSubmit={submitOffer}>
+                            <div>
+                              <label className="form-label" htmlFor="offer-amount">
+                                Monto que ofreces (opcional)
+                              </label>
+                              <input
+                                className="form-control"
+                                id="offer-amount"
+                                type="number"
+                                min="1"
+                                step="1"
+                                value={offerAmount}
+                                onChange={event => setOfferAmount(event.target.value)}
+                              />
+                            </div>
+                            <div>
+                              <label className="form-label" htmlFor="offer-trade">
+                                ¿Qué ofreces a cambio? (opcional)
+                              </label>
+                              <textarea
+                                className="form-control"
+                                id="offer-trade"
+                                rows="3"
+                                maxLength="500"
+                                value={offerTrade}
+                                onChange={event => setOfferTrade(event.target.value)}
+                              />
+                            </div>
+                            <small className="text-muted">
+                              Completa al menos una opción. También puedes ofrecer un monto y un trueque.
+                            </small>
+                            <button className="btn btn-primary" type="submit" disabled={offerBusy}>
+                              {offerBusy ? 'Enviando…' : 'Enviar oferta'}
+                            </button>
+                          </form>
+                        )}
+                      </>
                     )}
                     {!user && canContact && (
                       <Link
@@ -591,7 +713,7 @@ export function ProductDetailPage() {
                         to="/login"
                         state={{ from: { pathname: `/productos/${product._id}` } }}
                       >
-                        Inicia sesión para enviar un mensaje
+                        Inicia sesión para enviar un mensaje o una oferta
                       </Link>
                     )}
                     {canReview && (
@@ -657,11 +779,11 @@ export function MyListingsPage() {
     }
   }
 
-  async function changeStatus(id, estado) {
+  async function changeStatus(id, estado, etiquetaInactividad) {
     try {
       await apiRequest(`/api/productos/mis-publicaciones/${encodeURIComponent(id)}/estado`, {
         method: 'PATCH',
-        body: JSON.stringify({ estado })
+        body: JSON.stringify({ estado, etiquetaInactividad })
       });
       await load();
     } catch (requestError) {
@@ -690,6 +812,123 @@ export function MyListingsPage() {
             />
           ))}
         </div>
+      </main>
+    </SiteLayout>
+  );
+}
+
+export function PublicPublisherPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
+  const [profile, setProfile] = useState(null);
+  const [error, setError] = useState('');
+  const [chatError, setChatError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [chatBusy, setChatBusy] = useState(false);
+
+  useEffect(() => {
+    setProfile(null);
+    setError('');
+    setLoading(true);
+    apiRequest(`/api/productos/perfil-publico/${encodeURIComponent(id)}`)
+      .then(setProfile)
+      .catch(requestError => setError(requestError.message))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  const publications = profile?.publicaciones || [];
+  const activePublications = publications.filter(product =>
+    (!product.estado || product.estado === 'aprobada') &&
+    !product.etiquetaInactividad
+  );
+  const inactivePublications = publications.filter(product =>
+    Boolean(product.etiquetaInactividad)
+  );
+  const isOwner = user && String(user.id) === String(profile?.publicador?._id);
+
+  async function startChat() {
+    if (!activePublications.length) return;
+    if (!user) {
+      navigate('/login', {
+        state: {
+          from: {
+            pathname: location.pathname,
+            search: location.search
+          }
+        }
+      });
+      return;
+    }
+
+    setChatError('');
+    setChatBusy(true);
+    try {
+      const conversation = await apiPost(
+        `/api/chat/publicaciones/${encodeURIComponent(activePublications[0]._id)}/conversacion`,
+        {}
+      );
+      navigate(`/mensajes/${conversation._id}`);
+    } catch (requestError) {
+      setChatError(requestError.message);
+    } finally {
+      setChatBusy(false);
+    }
+  }
+
+  return (
+    <SiteLayout>
+      <main className="container py-4 public-publisher-page">
+        {loading && <p role="status">Cargando perfil…</p>}
+        <Feedback error={error} />
+        {!loading && profile && (
+          <>
+            <section className="card shadow-sm mb-4">
+              <div className="card-body d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                <div>
+                  <h1 className="h3 mb-1">{profile.publicador.nombre}</h1>
+                  <p className="text-muted mb-0">Perfil del publicante</p>
+                </div>
+                {!isOwner && activePublications.length > 0 && (
+                  <button
+                    className="btn btn-primary"
+                    type="button"
+                    onClick={startChat}
+                    disabled={chatBusy}
+                  >
+                    {chatBusy ? 'Abriendo conversación…' : 'Enviar mensaje'}
+                  </button>
+                )}
+              </div>
+            </section>
+            <Feedback error={chatError} />
+            <section className="mb-5">
+              <h2 className="h4 mb-3">Publicaciones activas</h2>
+              {activePublications.length
+                ? (
+                  <div className="row row-cols-2 row-cols-sm-3 row-cols-lg-4 g-4 product-list-grid">
+                    {activePublications.map(product => (
+                      <ProductCard key={product._id} product={product} />
+                    ))}
+                  </div>
+                )
+                : <p className="text-muted">No tiene publicaciones activas.</p>}
+            </section>
+            <section>
+              <h2 className="h4 mb-3">Publicaciones inactivas</h2>
+              {inactivePublications.length
+                ? (
+                  <div className="row row-cols-2 row-cols-sm-3 row-cols-lg-4 g-4 product-list-grid">
+                    {inactivePublications.map(product => (
+                      <ProductCard key={product._id} product={product} />
+                    ))}
+                  </div>
+                )
+                : <p className="text-muted">No tiene publicaciones inactivas.</p>}
+            </section>
+          </>
+        )}
       </main>
     </SiteLayout>
   );
