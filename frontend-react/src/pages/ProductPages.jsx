@@ -456,7 +456,7 @@ export function ProductDetailPage() {
   const canContact = product &&
     !product.etiquetaInactividad &&
     (product.estado === 'aprobada' || product.estado === undefined);
-  const showContactActions = Boolean(user && !isOwner && canContact);
+  const showContactActions = Boolean(!fromAdmin && user && !isOwner && canContact);
   const images = product ? productImages(product) : [];
   const productCategory = product ? getProductCategory(product) : null;
   const productDetails = product
@@ -704,7 +704,7 @@ export function ProductDetailPage() {
                         </button>
                       </div>
                     )}
-                    {!user && canContact && (
+                    {!fromAdmin && !user && canContact && (
                       <Link
                         className="btn btn-primary"
                         to="/login"
