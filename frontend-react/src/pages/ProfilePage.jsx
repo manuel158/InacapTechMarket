@@ -54,7 +54,7 @@ export default function ProfilePage() {
   return (
     <SiteLayout>
       <main className="container py-4">
-        <h1 className="mb-4">Mi perfil</h1>
+        <h1 className="mb-4">Mi cuenta</h1>
         {loading && <p role="status">Cargando perfil…</p>}
         <Feedback error={error} />
         {!loading && profile && (
