@@ -3518,12 +3518,20 @@ a:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
   width: 100%;
+  min-height: 42px;
 }
 
 .product-review-actions .btn {
   min-width: 0;
+  min-height: 42px;
   padding: 0.55rem 0.4rem;
   white-space: nowrap;
+}
+
+.product-review-actions .product-review-back {
+  width: 8rem;
+  max-width: 100%;
+  justify-self: end;
 }
 
 .product-contact-actions {

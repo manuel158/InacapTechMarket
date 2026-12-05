@@ -713,26 +713,30 @@ export function ProductDetailPage() {
                         Inicia sesión para enviar un mensaje o una oferta
                       </Link>
                     )}
-                    {canReview && (
+                    {fromAdmin && (
                       <div className="product-review-actions">
+                        {canReview && (
+                          <>
+                            <button
+                              className="btn btn-success"
+                              type="button"
+                              onClick={() => reviewProduct('aprobada')}
+                              disabled={reviewBusy}
+                            >
+                              Aceptar
+                            </button>
+                            <button
+                              className="btn btn-danger"
+                              type="button"
+                              onClick={() => reviewProduct('rechazada')}
+                              disabled={reviewBusy}
+                            >
+                              Rechazar
+                            </button>
+                          </>
+                        )}
                         <button
-                          className="btn btn-success"
-                          type="button"
-                          onClick={() => reviewProduct('aprobada')}
-                          disabled={reviewBusy}
-                        >
-                          Aceptar
-                        </button>
-                        <button
-                          className="btn btn-danger"
-                          type="button"
-                          onClick={() => reviewProduct('rechazada')}
-                          disabled={reviewBusy}
-                        >
-                          Rechazar
-                        </button>
-                        <button
-                          className="btn btn-dark"
+                          className="btn btn-dark product-review-back"
                           type="button"
                           onClick={returnToOrigin}
                         >
@@ -740,7 +744,7 @@ export function ProductDetailPage() {
                         </button>
                       </div>
                     )}
-                    {!showContactActions && !canReview && (
+                    {!showContactActions && !fromAdmin && (
                       <button className="btn btn-dark" type="button" onClick={returnToOrigin}>
                         Volver
                       </button>
