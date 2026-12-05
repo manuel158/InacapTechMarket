@@ -3049,15 +3049,35 @@ a:hover {
 }
 
 .home-community-intro {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  padding-bottom: 1.75rem;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  padding-bottom: clamp(2rem, 4vw, 3rem);
   border-bottom: 1px solid rgb(255 255 255 / 18%);
 }
 
+.home-community-video {
+  min-width: 0;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 1rem;
+  background: #101010;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 25%);
+}
+
+.home-community-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .home-community-copy {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
   min-width: 0;
 }
 
@@ -3076,7 +3096,7 @@ a:hover {
   line-height: 1.12;
 }
 
-.home-community-copy p:last-child {
+.home-community-copy p:last-of-type {
   max-width: 46rem;
   margin-bottom: 0;
   color: #e8e2ef;
@@ -3084,7 +3104,7 @@ a:hover {
 }
 
 .home-community-cta {
-  flex: 0 0 auto;
+  margin-top: 1.25rem;
   padding: 0.8rem 1.2rem;
   border: 1px solid #dce87a;
   background: #dce87a;
@@ -3105,7 +3125,7 @@ a:hover {
 }
 
 .home-community .home-section-heading {
-  margin-top: 1.75rem;
+  margin-top: clamp(2.25rem, 5vw, 3.25rem);
   margin-bottom: 1.25rem;
 }
 
@@ -3249,9 +3269,13 @@ a:hover {
 
   .home-community-intro {
     align-items: flex-start;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     padding-bottom: 1.5rem;
+  }
+
+  .home-community-copy {
+    align-items: stretch;
   }
 
   .home-community-cta {
@@ -3859,7 +3883,7 @@ body {
 }
 
 .home-community-copy h2,
-.home-community-copy p:last-child {
+.home-community-copy p:last-of-type {
   color: var(--color-texto);
 }
 
@@ -3997,7 +4021,7 @@ body {
 }
 
 :root[data-theme='dark'] .home-community-copy h2,
-:root[data-theme='dark'] .home-community-copy p:last-child,
+:root[data-theme='dark'] .home-community-copy p:last-of-type,
 :root[data-theme='dark'] .home-community .home-listing-body h3,
 :root[data-theme='dark'] .home-section-heading h2,
 :root[data-theme='dark'] .home-app-download-copy h2 {

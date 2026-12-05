@@ -4,6 +4,7 @@ import { useAuth } from '../app/AuthContext.jsx';
 import { AndroidDownloadLink, SiteLayout } from '../components/SiteLayout.jsx';
 import { apiRequest } from '../services/api.js';
 import { categoryNames, getProductCategory } from '../utils/categories.js';
+import communityVideoUrl from '../assets/comunidad-inacap.mp4';
 
 function productImage(product) {
   return product.imagenes?.[0] || product.imagen;
@@ -295,6 +296,15 @@ export default function HomePage() {
           aria-labelledby="home-community-title"
         >
           <div className="home-community-intro">
+            <div className="home-community-video">
+              <video
+                src={communityVideoUrl}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label="Video de la comunidad Inacap Tech Market"
+              />
+            </div>
             <div className="home-community-copy">
               <p className="home-eyebrow home-community-eyebrow">Una comunidad que comparte</p>
               <h2 id="home-community-title">
@@ -303,10 +313,10 @@ export default function HomePage() {
               <p>
                 Publica un trueque, ofrece un servicio o comparte una oportunidad con otros estudiantes.
               </p>
+              <Link className="btn home-community-cta" to={user ? '/publicar' : '/registro'}>
+                {user ? 'Crear publicación' : 'Comienza ahora'}
+              </Link>
             </div>
-            <Link className="btn home-community-cta" to={user ? '/publicar' : '/registro'}>
-              {user ? 'Crear publicación' : 'Comienza ahora'}
-            </Link>
           </div>
           <div className="home-section-heading">
             <h2 id="home-listings-title">Publicaciones recientes de la comunidad</h2>
