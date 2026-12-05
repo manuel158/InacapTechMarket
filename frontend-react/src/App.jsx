@@ -1,6 +1,79 @@
-import { lazy, Suspense } from 'react';
-import { Link, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
+import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { RequireAdmin, RequireAuth } from './app/RouteGuards.jsx';
+
+const exitGuardStateKey = 'inacapTechMarketExitGuard';
+const exitConfirmation = '¿Realmente quiere salir de la aplicación?';
+
+function AppExitGuard() {
+  const navigate = useNavigate();
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) {
+      let active = true;
+      let backButtonListener;
+
+      CapacitorApp.addListener('backButton', () => {
+        const historyIndex = window.history.state?.idx;
+        if (Number.isInteger(historyIndex) && historyIndex > 0) {
+          navigateRef.current(-1);
+        } else if (window.confirm(exitConfirmation)) {
+          void CapacitorApp.exitApp().catch(error => {
+            console.error('No se pudo cerrar la aplicación:', error);
+          });
+        }
+      })
+        .then(listener => {
+          if (active) backButtonListener = listener;
+          else void listener.remove();
+        })
+        .catch(error => {
+          console.error('No se pudo activar el botón Atrás de Android:', error);
+        });
+
+      return () => {
+        active = false;
+        if (backButtonListener) void backButtonListener.remove();
+      };
+    }
+
+    const currentState = window.history.state || {};
+    if (!currentState[exitGuardStateKey]) {
+      window.history.pushState(
+        { ...currentState, [exitGuardStateKey]: true },
+        '',
+        window.location.href
+      );
+    }
+
+    function handleBrowserBack(event) {
+      if (event.state?.[exitGuardStateKey]) return;
+      const historyIndex = event.state?.idx;
+      if (Number.isInteger(historyIndex) && historyIndex > 0) return;
+
+      if (!window.confirm(exitConfirmation)) {
+        window.history.pushState(
+          { ...(window.history.state || {}), [exitGuardStateKey]: true },
+          '',
+          window.location.href
+        );
+        return;
+      }
+
+      window.removeEventListener('popstate', handleBrowserBack);
+      window.history.back();
+    }
+
+    window.addEventListener('popstate', handleBrowserBack);
+    return () => window.removeEventListener('popstate', handleBrowserBack);
+  }, []);
+
+  return null;
+}
 
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 const ConversationPage = lazy(() => import('./pages/ChatPages.jsx').then(module => ({
@@ -52,6 +125,7 @@ function NotFound() {
 export default function App() {
   return (
     <Suspense fallback={<main className="container py-5 text-center" role="status">Cargando página…</main>}>
+      <AppExitGuard />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />

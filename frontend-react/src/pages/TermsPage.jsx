@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { AuthLayout } from '../components/SiteLayout.jsx';
 import terms from '../../../shared/terms.json';
 
@@ -30,9 +29,6 @@ export default function TermsPage() {
             ))}
           </section>
         ))}
-        <p className="mt-4">
-          <Link to="/registro">Volver al registro</Link>
-        </p>
       </article>
     </AuthLayout>
   );

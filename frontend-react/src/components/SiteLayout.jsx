@@ -33,6 +33,34 @@ function ThemeToggle() {
   );
 }
 
+function PageBackButton() {
+  const navigate = useNavigate();
+
+  function goBack() {
+    const historyIndex = window.history.state?.idx;
+    if (Number.isInteger(historyIndex) && historyIndex > 0) {
+      navigate(-1);
+    } else {
+      navigate('/', { replace: true });
+    }
+  }
+
+  return (
+    <div className="container page-back-navigation">
+      <button className="page-back-button" type="button" onClick={goBack}>
+        <span aria-hidden="true">←</span>
+        Volver
+      </button>
+    </div>
+  );
+}
+
+function showPageBackButton(pathname) {
+  if (pathname === '/') return false;
+  return !/^\/productos\/[^/]+$/.test(pathname) &&
+    !/^\/mensajes\/[^/]+$/.test(pathname);
+}
+
 function SiteBrand() {
   return (
     <span className="brand-name">
@@ -343,6 +371,7 @@ export function SiteLayout({ children }) {
           </div>
         </div>
       </nav>
+      {showPageBackButton(pathname) && <PageBackButton />}
       {children ?? <Outlet />}
       <SiteFooter user={user} />
     </div>
@@ -361,6 +390,7 @@ export function AuthLayout({ children }) {
           <ThemeToggle />
         </div>
       </nav>
+      <PageBackButton />
       <main className="container flex-grow-1 py-5">{children}</main>
       <SiteFooter user={user} />
     </div>

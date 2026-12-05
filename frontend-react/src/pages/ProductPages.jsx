@@ -406,6 +406,8 @@ export function ProductDetailPage() {
   const [offerBusy, setOfferBusy] = useState(false);
   const [offerError, setOfferError] = useState('');
   const [offerSuccess, setOfferSuccess] = useState('');
+  const offerTriggerRef = useRef(null);
+  const offerDialogRef = useRef(null);
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewError, setReviewError] = useState('');
 
@@ -428,6 +430,25 @@ export function ProductDetailPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
+  useEffect(() => {
+    if (!offerOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setOfferOpen(false);
+    }
+
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', closeOnEscape);
+    offerDialogRef.current?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+      offerTriggerRef.current?.focus();
+    };
+  }, [offerOpen]);
+
   const publicadorId = product?.usuario?._id || product?.usuario;
   const isOwner = user && String(publicadorId) === String(user.id);
   const isAdmin = user?.rol === 'admin';
@@ -435,6 +456,7 @@ export function ProductDetailPage() {
   const canContact = product &&
     !product.etiquetaInactividad &&
     (product.estado === 'aprobada' || product.estado === undefined);
+  const showContactActions = Boolean(user && !isOwner && canContact);
   const images = product ? productImages(product) : [];
   const productCategory = product ? getProductCategory(product) : null;
   const productDetails = product
@@ -513,7 +535,13 @@ export function ProductDetailPage() {
   }
 
   function returnToOrigin() {
-    if (fromAdmin && location.state?.fromAdmin) {
+    const historyIndex = window.history.state?.idx;
+    if (
+      fromAdmin &&
+      location.state?.fromAdmin &&
+      Number.isInteger(historyIndex) &&
+      historyIndex > 0
+    ) {
       navigate(-1);
       return;
     }
@@ -535,8 +563,9 @@ export function ProductDetailPage() {
         {loading && <p role="status">Cargando publicación…</p>}
         <Feedback error={error} />
         {product && (
-          <div className="card shadow-lg border-0 product-detail-card">
-            <div className="row g-0 product-detail-row">
+          <>
+            <div className="card shadow-lg border-0 product-detail-card">
+              <div className="row g-0 product-detail-row">
               <div className="col-md-6 card-detalle-imagen">
                 <div className="product-detail-image-wrap">
                   <img className="img-fluid h-100 w-100" src={images[activeImage]} alt={product.nombre} />
@@ -641,7 +670,6 @@ export function ProductDetailPage() {
                     </div>
                   )}
                   <Feedback error={chatError} />
-                  <Feedback error={offerError} success={offerSuccess} />
                   {canReview && <Feedback error={reviewError} />}
                   <div className="product-detail-actions d-grid gap-2 mt-auto">
                     {fromMine && (
@@ -649,63 +677,32 @@ export function ProductDetailPage() {
                         Editar publicación
                       </Link>
                     )}
-                    {user && !isOwner && canContact && (
-                      <>
+                    {showContactActions && (
+                      <div className="product-contact-actions">
                         <button
-                          className="btn btn-primary"
-                          onClick={startChat}
-                          disabled={chatBusy}
-                        >
-                          {chatBusy ? 'Abriendo chat…' : 'Enviar mensaje'}
-                        </button>
-                        <button
+                          ref={offerTriggerRef}
                           className="btn btn-outline-primary"
                           type="button"
                           onClick={() => {
-                            setOfferOpen(open => !open);
+                            setOfferOpen(true);
                             setOfferError('');
+                            setOfferSuccess('');
                           }}
                         >
                           Enviar oferta
                         </button>
-                        {offerOpen && (
-                          <form className="card card-body text-start gap-3" onSubmit={submitOffer}>
-                            <div>
-                              <label className="form-label" htmlFor="offer-amount">
-                                Monto que ofreces (opcional)
-                              </label>
-                              <input
-                                className="form-control"
-                                id="offer-amount"
-                                type="number"
-                                min="1"
-                                step="1"
-                                value={offerAmount}
-                                onChange={event => setOfferAmount(event.target.value)}
-                              />
-                            </div>
-                            <div>
-                              <label className="form-label" htmlFor="offer-trade">
-                                ¿Qué ofreces a cambio? (opcional)
-                              </label>
-                              <textarea
-                                className="form-control"
-                                id="offer-trade"
-                                rows="3"
-                                maxLength="500"
-                                value={offerTrade}
-                                onChange={event => setOfferTrade(event.target.value)}
-                              />
-                            </div>
-                            <small className="text-muted">
-                              Completa al menos una opción. También puedes ofrecer un monto y un trueque.
-                            </small>
-                            <button className="btn btn-primary" type="submit" disabled={offerBusy}>
-                              {offerBusy ? 'Enviando…' : 'Enviar oferta'}
-                            </button>
-                          </form>
-                        )}
-                      </>
+                        <button
+                          className="btn btn-primary"
+                          type="button"
+                          onClick={startChat}
+                          disabled={chatBusy}
+                        >
+                          {chatBusy ? 'Abriendo…' : 'Enviar mensaje'}
+                        </button>
+                        <button className="btn btn-dark" type="button" onClick={returnToOrigin}>
+                          Volver
+                        </button>
+                      </div>
                     )}
                     {!user && canContact && (
                       <Link
@@ -736,14 +733,87 @@ export function ProductDetailPage() {
                         </button>
                       </>
                     )}
-                    <button className="btn btn-dark" type="button" onClick={returnToOrigin}>
-                      Volver
-                    </button>
+                    {!showContactActions && (
+                      <button className="btn btn-dark" type="button" onClick={returnToOrigin}>
+                        Volver
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+            </div>
+            {offerOpen && (
+              <div
+                className="offer-dialog-backdrop"
+                onClick={event => {
+                  if (event.target === event.currentTarget) setOfferOpen(false);
+                }}
+              >
+                <section
+                  className="offer-dialog"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="offer-dialog-title"
+                  tabIndex="-1"
+                  ref={offerDialogRef}
+                >
+                  <h2 className="h4 mb-3" id="offer-dialog-title">Enviar una oferta</h2>
+                  <p className="text-muted">Por: {product.nombre}</p>
+                  <Feedback error={offerError} />
+                  <form className="d-grid gap-3" onSubmit={submitOffer}>
+                    <div>
+                      <label className="form-label" htmlFor="offer-amount">
+                        Monto que ofreces (opcional)
+                      </label>
+                      <input
+                        className="form-control"
+                        id="offer-amount"
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={offerAmount}
+                        onChange={event => setOfferAmount(event.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="form-label" htmlFor="offer-trade">
+                        ¿Qué ofreces a cambio? (opcional)
+                      </label>
+                      <textarea
+                        className="form-control"
+                        id="offer-trade"
+                        rows="3"
+                        maxLength="500"
+                        value={offerTrade}
+                        onChange={event => setOfferTrade(event.target.value)}
+                      />
+                    </div>
+                    <small className="text-muted">
+                      Completa al menos una opción. También puedes ofrecer un monto y un trueque.
+                    </small>
+                    <div className="offer-dialog-actions">
+                      <button className="btn btn-primary" type="submit" disabled={offerBusy}>
+                        {offerBusy ? 'Enviando…' : 'Enviar oferta'}
+                      </button>
+                      <button
+                        className="btn btn-outline-secondary"
+                        type="button"
+                        onClick={() => {
+                          setOfferOpen(false);
+                          setOfferError('');
+                        }}
+                        disabled={offerBusy}
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </form>
+                </section>
+              </div>
+            )}
+            <Feedback success={offerSuccess} />
+          </>
         )}
       </main>
     </SiteLayout>
