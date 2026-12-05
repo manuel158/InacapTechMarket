@@ -714,7 +714,7 @@ export function ProductDetailPage() {
                       </Link>
                     )}
                     {canReview && (
-                      <>
+                      <div className="product-review-actions">
                         <button
                           className="btn btn-success"
                           type="button"
@@ -731,9 +731,16 @@ export function ProductDetailPage() {
                         >
                           Rechazar
                         </button>
-                      </>
+                        <button
+                          className="btn btn-dark"
+                          type="button"
+                          onClick={returnToOrigin}
+                        >
+                          Volver
+                        </button>
+                      </div>
                     )}
-                    {!showContactActions && (
+                    {!showContactActions && !canReview && (
                       <button className="btn btn-dark" type="button" onClick={returnToOrigin}>
                         Volver
                       </button>

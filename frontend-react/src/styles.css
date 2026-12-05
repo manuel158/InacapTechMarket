@@ -3513,6 +3513,19 @@ a:hover {
   padding-top: 1.25rem;
 }
 
+.product-review-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.product-review-actions .btn {
+  min-width: 0;
+  padding: 0.55rem 0.4rem;
+  white-space: nowrap;
+}
+
 .product-contact-actions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

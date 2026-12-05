@@ -222,8 +222,11 @@ function SiteFooter({ user }) {
 
 export function SiteLayout({ children }) {
   const { user, signOut } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const isHomeGuest = pathname === '/' && !user;
+  const isAdminProductDetail = user?.rol === 'admin' &&
+    /^\/productos\/[^/]+$/.test(pathname) &&
+    new URLSearchParams(search).get('origen') === 'admin';
   const navigate = useNavigate();
   const [unreadCount, setUnreadCount] = useState(0);
   const [unreadError, setUnreadError] = useState('');
@@ -367,7 +370,7 @@ export function SiteLayout({ children }) {
           <div className="collapse navbar-collapse" id="reactNavbar">
             <div className="navbar-nav me-auto">
               {pathname !== '/' && (
-                <NavLink className="nav-link" to="/productos">Publicaciones</NavLink>
+                <NavLink className="nav-link" end to="/productos">Publicaciones</NavLink>
               )}
               {user && (
                 <NavLink className="nav-link" to="/mensajes">
@@ -382,7 +385,12 @@ export function SiteLayout({ children }) {
               {user && <NavLink className="nav-link" to="/mis-ofertas">Mis ofertas</NavLink>}
               {user && <NavLink className="nav-link" to="/publicar">Publicar</NavLink>}
               {user?.rol === 'admin' && (
-                <NavLink className="nav-link" to="/admin">
+                <NavLink
+                  className={({ isActive }) => (
+                    `nav-link${isActive || isAdminProductDetail ? ' active' : ''}`
+                  )}
+                  to="/admin"
+                >
                   Panel Admin
                   {pendingReviewCount > 0 && (
                     <span
