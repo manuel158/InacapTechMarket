@@ -1527,14 +1527,6 @@ details.admin-section:not([open]) > .card-body {
   object-fit: cover;
 }
 
-.home-hero-visual-pets {
-  background: #7fd4d2;
-}
-
-.home-hero-visual-pets > img {
-  object-fit: contain;
-}
-
 .home-carousel-controls {
   background: #fff;
   color: var(--color-secundario);
@@ -2624,22 +2616,6 @@ a:hover {
 
 .home-hero-visual > img {
   display: none;
-}
-
-.home-hero-visual-pets {
-  background: #712c55;
-}
-
-.home-hero-visual-pets::before {
-  display: none;
-}
-
-.home-hero-visual-pets > img {
-  z-index: 1;
-  object-fit: cover;
-  object-position: 50% 50%;
-  filter: none;
-  image-rendering: auto;
 }
 
 .home-hero-glassboard {
@@ -3963,13 +3939,6 @@ body {
   border-color: var(--color-principal);
   background: var(--color-principal);
   color: #fff;
-}
-
-.home-board-header {
-  border-color: var(--color-principal);
-  background: var(--color-principal);
-  color: #fff;
-  text-shadow: none;
 }
 
 .home-board-pin {
