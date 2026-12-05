@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../app/AuthContext.jsx';
 import { useTheme } from '../app/ThemeContext.jsx';
@@ -30,6 +30,74 @@ function ThemeToggle() {
         </svg>
       )}
     </button>
+  );
+}
+
+function ProfileMenu({ name, pathname }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef(null);
+  const triggerRef = useRef(null);
+  const firstName = name.trim().split(/\s+/)[0] || name;
+  const isActive = pathname === '/perfil' || pathname === '/mis-publicaciones';
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    function closeOnOutsideClick(event) {
+      if (!menuRef.current?.contains(event.target)) setIsOpen(false);
+    }
+
+    function closeOnEscape(event) {
+      if (event.key !== 'Escape') return;
+      setIsOpen(false);
+      triggerRef.current?.focus();
+    }
+
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
+  return (
+    <div className="profile-menu" ref={menuRef}>
+      <button
+        aria-expanded={isOpen}
+        className={`btn btn-outline-light profile-menu-trigger${isActive ? ' active' : ''}`}
+        onClick={() => setIsOpen(open => !open)}
+        ref={triggerRef}
+        type="button"
+      >
+        <span>Perfil, {firstName}</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="m3 6 5 5 5-5" />
+        </svg>
+      </button>
+      {isOpen && (
+        <div className="profile-menu-panel">
+          <NavLink
+            className="profile-menu-link"
+            onClick={() => setIsOpen(false)}
+            to="/perfil"
+          >
+            Mi perfil
+          </NavLink>
+          <NavLink
+            className="profile-menu-link"
+            onClick={() => setIsOpen(false)}
+            to="/mis-publicaciones"
+          >
+            Mis publicaciones
+          </NavLink>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -313,8 +381,6 @@ export function SiteLayout({ children }) {
               )}
               {user && <NavLink className="nav-link" to="/mis-ofertas">Mis ofertas</NavLink>}
               {user && <NavLink className="nav-link" to="/publicar">Publicar</NavLink>}
-              {user && <NavLink className="nav-link" to="/mis-publicaciones">Mis publicaciones</NavLink>}
-              {user && <NavLink className="nav-link" to="/perfil">Mi perfil</NavLink>}
               {user?.rol === 'admin' && (
                 <NavLink className="nav-link" to="/admin">
                   Panel Admin
@@ -354,7 +420,7 @@ export function SiteLayout({ children }) {
                 <div className="d-flex align-items-center gap-2">
                   {user ? (
                     <>
-                      <span className="navbar-text">{`Hola, ${user.nombre}`}</span>
+                      <ProfileMenu name={user.nombre} pathname={pathname} />
                       <button className="btn btn-light" onClick={handleSignOut} disabled={signingOut}>
                         {signingOut ? 'Cerrando…' : 'Cerrar sesión'}
                       </button>

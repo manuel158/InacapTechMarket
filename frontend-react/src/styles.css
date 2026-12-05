@@ -2044,6 +2044,62 @@ a:hover {
   text-underline-offset: 0.35em;
 }
 
+.profile-menu {
+  position: relative;
+}
+
+.profile-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.profile-menu-trigger svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+
+.profile-menu-panel {
+  position: absolute;
+  z-index: 1100;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  min-width: 13rem;
+  padding: 0.35rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.65rem;
+  background: var(--color-superficie);
+  box-shadow: 0 0.75rem 1.75rem rgb(0 0 0 / 22%);
+}
+
+.profile-menu-link {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.4rem;
+  color: var(--color-texto);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.profile-menu-link:hover,
+.profile-menu-link:focus-visible,
+.profile-menu-link.active {
+  background: var(--color-lavanda);
+  color: var(--color-principal);
+  text-decoration: none;
+}
+
+.profile-menu-link:focus-visible {
+  outline: 2px solid var(--color-principal);
+  outline-offset: -2px;
+}
+
 .navbar-publications-link {
   margin: 0.25rem 0 0.25rem auto;
   padding: 0.55rem 0.9rem !important;
