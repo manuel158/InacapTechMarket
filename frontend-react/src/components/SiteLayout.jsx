@@ -86,7 +86,7 @@ function ProfileMenu({ name, pathname }) {
             onClick={() => setIsOpen(false)}
             to="/perfil"
           >
-            Mi perfil
+            Mi cuenta
           </NavLink>
           <NavLink
             className="profile-menu-link"
