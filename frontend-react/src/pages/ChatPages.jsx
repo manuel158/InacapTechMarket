@@ -222,7 +222,7 @@ export function ConversationPage() {
   const { id } = useParams();
   const { user } = useAuth();
   const socketRef = useRef(null);
-  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
   const [conversation, setConversation] = useState(null);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState('');
@@ -327,7 +327,13 @@ export function ConversationPage() {
   }, [id]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const messagesContainer = messagesContainerRef.current;
+    if (messagesContainer) {
+      messagesContainer.scrollTo({
+        top: messagesContainer.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
   }, [messages]);
 
   function sendMessage(event) {
@@ -373,7 +379,7 @@ export function ConversationPage() {
               {connected ? 'En línea' : 'Conectando…'}
             </span>
           </header>
-          <div className="chat-messages" aria-live="polite">
+          <div className="chat-messages" aria-live="polite" ref={messagesContainerRef}>
             {messages.map(message => {
               const senderId = message.sender?._id || message.sender;
               const mine = String(senderId) === String(user.id);
@@ -397,7 +403,6 @@ export function ConversationPage() {
                 Envía el primer mensaje para iniciar la conversación.
               </p>
             )}
-            <div ref={messagesEndRef} />
           </div>
           <div className="chat-composer">
             {loading && <p role="status">Cargando conversación…</p>}
