@@ -38,7 +38,7 @@ function ProfileMenu({ name, pathname }) {
   const menuRef = useRef(null);
   const triggerRef = useRef(null);
   const firstName = name.trim().split(/\s+/)[0] || name;
-  const isActive = pathname === '/perfil' || pathname === '/mis-publicaciones';
+  const isActive = ['/perfil', '/mis-ofertas', '/mis-publicaciones'].includes(pathname);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -87,6 +87,13 @@ function ProfileMenu({ name, pathname }) {
             to="/perfil"
           >
             Mi cuenta
+          </NavLink>
+          <NavLink
+            className="profile-menu-link"
+            onClick={() => setIsOpen(false)}
+            to="/mis-ofertas"
+          >
+            Mis ofertas
           </NavLink>
           <NavLink
             className="profile-menu-link"
@@ -382,7 +389,6 @@ export function SiteLayout({ children }) {
                   )}
                 </NavLink>
               )}
-              {user && <NavLink className="nav-link" to="/mis-ofertas">Mis ofertas</NavLink>}
               {user && <NavLink className="nav-link" to="/publicar">Publicar</NavLink>}
               {user?.rol === 'admin' && (
                 <NavLink
