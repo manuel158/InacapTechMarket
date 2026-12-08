@@ -423,24 +423,23 @@ export function SiteLayout({ children }) {
                 <ThemeToggle />
               </div>
             ) : (
-              <>
-                <ThemeToggle />
-                <div className="d-flex align-items-center gap-2">
-                  {user ? (
-                    <>
-                      <ProfileMenu name={user.nombre} pathname={pathname} />
-                      <button className="btn btn-light" onClick={handleSignOut} disabled={signingOut}>
-                        {signingOut ? 'Cerrando…' : 'Cerrar sesión'}
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <Link className="btn btn-outline-primary" to="/login">Iniciar sesión</Link>
-                      <Link className="btn btn-primary" to="/registro">Registrarse</Link>
-                    </>
-                  )}
+              user ? (
+                <div className="d-flex align-items-center gap-2 navbar-user-actions">
+                  <ProfileMenu name={user.nombre} pathname={pathname} />
+                  <button className="btn btn-light" onClick={handleSignOut} disabled={signingOut}>
+                    {signingOut ? 'Cerrando…' : 'Cerrar sesión'}
+                  </button>
+                  <ThemeToggle />
                 </div>
-              </>
+              ) : (
+                <>
+                  <ThemeToggle />
+                  <div className="d-flex align-items-center gap-2">
+                    <Link className="btn btn-outline-primary" to="/login">Iniciar sesión</Link>
+                    <Link className="btn btn-primary" to="/registro">Registrarse</Link>
+                  </div>
+                </>
+              )
             )}
           </div>
         </div>

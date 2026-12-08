@@ -2381,7 +2381,16 @@ a:hover {
 }
 
 @media (max-width: 767.98px) {
+  .navbar-inacap > .container {
+    position: relative;
+  }
+
+  .navbar-inacap .profile-menu {
+    position: static;
+  }
+
   .profile-menu-panel {
+    top: calc(100% + 0.4rem);
     right: auto;
     left: 50%;
     max-width: calc(100vw - 2rem);
