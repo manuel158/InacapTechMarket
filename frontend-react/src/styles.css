@@ -2380,6 +2380,15 @@ a:hover {
   box-shadow: 0 0.75rem 1.75rem rgb(0 0 0 / 22%);
 }
 
+@media (max-width: 767.98px) {
+  .profile-menu-panel {
+    right: auto;
+    left: 50%;
+    max-width: calc(100vw - 2rem);
+    transform: translateX(-50%);
+  }
+}
+
 .profile-menu-link {
   display: block;
   padding: 0.6rem 0.75rem;
