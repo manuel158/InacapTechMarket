@@ -2399,7 +2399,10 @@ a:hover {
 }
 
 .profile-menu-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   padding: 0.6rem 0.75rem;
   border-radius: 0.4rem;
   color: var(--color-texto);

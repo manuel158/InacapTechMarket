@@ -33,7 +33,12 @@ function ThemeToggle() {
   );
 }
 
-function ProfileMenu({ name, pathname }) {
+function ProfileMenu({
+  name,
+  pathname,
+  pendingOffersCount,
+  pendingPublicationsCount
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
   const triggerRef = useRef(null);
@@ -75,6 +80,14 @@ function ProfileMenu({ name, pathname }) {
         type="button"
       >
         <span>Perfil, {firstName}</span>
+        {pendingOffersCount > 0 && (
+          <span
+            className="badge rounded-pill bg-danger"
+            aria-label={`${pendingOffersCount} ofertas pendientes`}
+          >
+            {pendingOffersCount > 99 ? '99+' : pendingOffersCount}
+          </span>
+        )}
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path d="m3 6 5 5 5-5" />
         </svg>
@@ -94,6 +107,11 @@ function ProfileMenu({ name, pathname }) {
             to="/mis-ofertas"
           >
             Mis ofertas
+            {pendingOffersCount > 0 && (
+              <span className="badge rounded-pill bg-danger">
+                {pendingOffersCount > 99 ? '99+' : pendingOffersCount}
+              </span>
+            )}
           </NavLink>
           <NavLink
             className="profile-menu-link"
@@ -101,6 +119,11 @@ function ProfileMenu({ name, pathname }) {
             to="/mis-publicaciones"
           >
             Mis publicaciones
+            {pendingPublicationsCount > 0 && (
+              <span className="badge rounded-pill bg-danger">
+                {pendingPublicationsCount > 99 ? '99+' : pendingPublicationsCount}
+              </span>
+            )}
           </NavLink>
         </div>
       )}
@@ -108,15 +131,29 @@ function ProfileMenu({ name, pathname }) {
   );
 }
 
-function PageBackButton() {
+function PageBackButton({ user }) {
   const navigate = useNavigate();
+  const { pathname, state } = useLocation();
 
   function goBack() {
     const historyIndex = window.history.state?.idx;
     if (Number.isInteger(historyIndex) && historyIndex > 0) {
       navigate(-1);
     } else {
-      navigate('/', { replace: true });
+      const returnTo = typeof state?.returnTo === 'string' &&
+        state.returnTo.startsWith('/') &&
+        !state.returnTo.startsWith('//')
+        ? state.returnTo
+        : '';
+      const fallback = returnTo ||
+        (/^\/publicar\/[^/]+\/editar$/.test(pathname)
+          ? '/mis-publicaciones'
+          : pathname === '/productos'
+            ? '/'
+            : user
+              ? '/productos'
+              : '/');
+      navigate(fallback, { replace: true });
     }
   }
 
@@ -147,32 +184,10 @@ function SiteBrand() {
 }
 
 function BrandLink({ className, user }) {
-  if (!user) {
-    return (
-      <Link className={className} to="/">
-        <SiteBrand />
-      </Link>
-    );
-  }
-
   return (
-    <a
-      className={className}
-      href={window.location.href}
-      onClick={event => {
-        if (
-          event.button !== 0 ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey
-        ) return;
-        event.preventDefault();
-        window.location.reload();
-      }}
-    >
+    <Link className={className} to={user ? '/productos' : '/'}>
       <SiteBrand />
-    </a>
+    </Link>
   );
 }
 
@@ -237,6 +252,9 @@ export function SiteLayout({ children }) {
   const navigate = useNavigate();
   const [unreadCount, setUnreadCount] = useState(0);
   const [unreadError, setUnreadError] = useState('');
+  const [pendingOffersCount, setPendingOffersCount] = useState(0);
+  const [pendingPublicationsCount, setPendingPublicationsCount] = useState(0);
+  const [offerNotificationsError, setOfferNotificationsError] = useState('');
   const [pendingReviewCount, setPendingReviewCount] = useState(0);
   const [pendingReviewError, setPendingReviewError] = useState('');
   const [logoutError, setLogoutError] = useState('');
@@ -296,6 +314,63 @@ export function SiteLayout({ children }) {
       socket?.disconnect();
     };
   }, [user]);
+
+  useEffect(() => {
+    if (!user) {
+      setPendingOffersCount(0);
+      setPendingPublicationsCount(0);
+      setOfferNotificationsError('');
+      return undefined;
+    }
+
+    let active = true;
+    let loading = false;
+    let timer;
+
+    async function refreshOfferNotifications() {
+      if (!active || loading) return;
+      loading = true;
+      try {
+        const data = await apiRequest('/api/ofertas/notificaciones/count');
+        if (
+          !Number.isInteger(data.pendingOffersCount) ||
+          data.pendingOffersCount < 0 ||
+          !Number.isInteger(data.pendingPublicationsCount) ||
+          data.pendingPublicationsCount < 0
+        ) {
+          throw new Error('El contador de ofertas pendientes no es válido.');
+        }
+        if (active) {
+          setPendingOffersCount(data.pendingOffersCount);
+          setPendingPublicationsCount(data.pendingPublicationsCount);
+          setOfferNotificationsError('');
+        }
+      } catch (error) {
+        if (active) setOfferNotificationsError(error.message);
+      } finally {
+        loading = false;
+        if (active) timer = window.setTimeout(refreshOfferNotifications, 30000);
+      }
+    }
+
+    function refreshWhenVisible() {
+      if (document.visibilityState !== 'visible' || loading) return;
+      window.clearTimeout(timer);
+      refreshOfferNotifications();
+    }
+
+    refreshOfferNotifications();
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    window.addEventListener('focus', refreshWhenVisible);
+    window.addEventListener('offers:updated', refreshWhenVisible);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+      window.removeEventListener('focus', refreshWhenVisible);
+      window.removeEventListener('offers:updated', refreshWhenVisible);
+    };
+  }, [user, pathname]);
 
   useEffect(() => {
     if (user?.rol !== 'admin') {
@@ -417,6 +492,11 @@ export function SiteLayout({ children }) {
             {user && unreadError && (
               <span className="small text-warning ms-lg-2" role="status">{unreadError}</span>
             )}
+            {user && offerNotificationsError && (
+              <span className="small text-warning ms-lg-2" role="status">
+                {offerNotificationsError}
+              </span>
+            )}
             {user && logoutError && (
               <span className="small text-warning ms-lg-2" role="alert">{logoutError}</span>
             )}
@@ -431,7 +511,12 @@ export function SiteLayout({ children }) {
             ) : (
               user ? (
                 <div className="d-flex align-items-center gap-2 navbar-user-actions">
-                  <ProfileMenu name={user.nombre} pathname={pathname} />
+                  <ProfileMenu
+                    name={user.nombre}
+                    pathname={pathname}
+                    pendingOffersCount={pendingOffersCount}
+                    pendingPublicationsCount={pendingPublicationsCount}
+                  />
                   <button className="btn btn-light" onClick={handleSignOut} disabled={signingOut}>
                     {signingOut ? 'Cerrando…' : 'Cerrar sesión'}
                   </button>
@@ -450,7 +535,7 @@ export function SiteLayout({ children }) {
           </div>
         </div>
       </nav>
-      {showPageBackButton(pathname) && <PageBackButton />}
+      {showPageBackButton(pathname) && <PageBackButton user={user} />}
       {children ?? <Outlet />}
       <SiteFooter user={user} />
     </div>

@@ -58,11 +58,13 @@ test('avisa al remitente cuando el publicante responde la oferta', async () => {
         publicante: 'publicante-1',
         remitente: 'remitente-1',
         nombreProducto: 'Notebook',
-        estado: 'aceptada'
+        estado: 'aceptada',
+        modalidadAceptada: 'trueque'
     });
 
     assert.equal(correosEnviados.length, 1);
     assert.equal(correosEnviados[0].toEmail, remitente.correo);
     assert.equal(correosEnviados[0].subject, 'Respondieron tu oferta');
     assert.match(correosEnviados[0].message, /fue aceptada por Publicante/);
+    assert.match(correosEnviados[0].message, /Se aceptó el trueque ofrecido/);
 });

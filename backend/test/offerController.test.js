@@ -19,6 +19,8 @@ const ofertaPendiente = {
     remitente: { toString: () => remitenteId },
     publicante: { toString: () => publicanteId },
     estado: 'pendiente',
+    monto: 12000,
+    trueque: 'Juego de mesa',
     toObject() {
         return { ...this };
     }
@@ -55,6 +57,21 @@ const ofertaMock = {
             }
         };
         return respuestaActualizada;
+    },
+    async countDocuments(filtro) {
+        assert.deepEqual(filtro, {
+            publicante: publicanteId,
+            estado: 'pendiente'
+        });
+        return 2;
+    },
+    async distinct(campo, filtro) {
+        assert.equal(campo, 'producto');
+        assert.deepEqual(filtro, {
+            publicante: publicanteId,
+            estado: 'pendiente'
+        });
+        return ['producto-1'];
     }
 };
 const productoMock = {
@@ -88,6 +105,7 @@ reemplazarModulo('../utils/offerNotifications', notificacionesMock);
 
 const {
     crearOferta,
+    obtenerContadoresNotificacion,
     responderOferta
 } = require('../controllers/offerController');
 
@@ -136,9 +154,26 @@ test('rechaza una oferta sin monto ni propuesta de trueque', async () => {
     assert.match(response.body.mensaje, /monto válido o describe el trueque/);
 });
 
-test('solo el publicante puede responder una oferta pendiente', async () => {
+test('solo el publicante puede responder una oferta pendiente y elegir una opción', async () => {
     const response = crearResponse();
     llamadasNotificacion.length = 0;
+    ofertaActual = ofertaPendiente;
+    respuestaActualizada = null;
+
+    await responderOferta({
+        params: { id: ofertaId },
+        body: { respuesta: 'aceptada', modalidadAceptada: 'dinero' },
+        usuario: { _id: publicanteId }
+    }, response);
+
+    assert.equal(response.statusCode, 200);
+    assert.equal(respuestaActualizada.estado, 'aceptada');
+    assert.equal(respuestaActualizada.modalidadAceptada, 'dinero');
+    assert.equal(llamadasNotificacion[0][0], 'respuesta');
+});
+
+test('exige elegir entre dinero y trueque cuando la oferta incluye ambos', async () => {
+    const response = crearResponse();
     ofertaActual = ofertaPendiente;
     respuestaActualizada = null;
 
@@ -148,9 +183,36 @@ test('solo el publicante puede responder una oferta pendiente', async () => {
         usuario: { _id: publicanteId }
     }, response);
 
+    assert.equal(response.statusCode, 400);
+    assert.equal(respuestaActualizada, null);
+});
+
+test('acepta automáticamente la única modalidad de una oferta simple', async () => {
+    const response = crearResponse();
+    ofertaActual = { ...ofertaPendiente, monto: null, trueque: 'Juego de mesa' };
+    respuestaActualizada = null;
+
+    await responderOferta({
+        params: { id: ofertaId },
+        body: { respuesta: 'aceptada' },
+        usuario: { _id: publicanteId }
+    }, response);
+
     assert.equal(response.statusCode, 200);
-    assert.equal(respuestaActualizada.estado, 'aceptada');
-    assert.equal(llamadasNotificacion[0][0], 'respuesta');
+    assert.equal(respuestaActualizada.modalidadAceptada, 'trueque');
+});
+
+test('devuelve los contadores de ofertas y publicaciones con ofertas pendientes', async () => {
+    const response = crearResponse();
+
+    await obtenerContadoresNotificacion({
+        usuario: { _id: publicanteId }
+    }, response);
+
+    assert.deepEqual(response.body, {
+        pendingOffersCount: 2,
+        pendingPublicationsCount: 1
+    });
 });
 
 test('no permite que quien envió la oferta la responda como publicante', async () => {

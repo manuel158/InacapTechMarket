@@ -42,15 +42,19 @@ export default function OffersPage() {
     String(offer.remitente?._id) === String(user.id)
   );
 
-  async function respond(offerId, respuesta) {
+  async function respond(offerId, respuesta, modalidadAceptada) {
     setBusyId(offerId);
     setError('');
     try {
       await apiRequest(`/api/ofertas/${encodeURIComponent(offerId)}/respuesta`, {
         method: 'PATCH',
-        body: JSON.stringify({ respuesta })
+        body: JSON.stringify({
+          respuesta,
+          ...(respuesta === 'aceptada' ? { modalidadAceptada } : {})
+        })
       });
       await loadOffers();
+      window.dispatchEvent(new Event('offers:updated'));
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -67,6 +71,12 @@ export default function OffersPage() {
         {offer.trueque && (
           <p className="mb-1"><strong>Trueque ofrecido:</strong> {offer.trueque}</p>
         )}
+        {offer.estado === 'aceptada' && offer.modalidadAceptada && (
+          <p className="mb-1 text-success">
+            <strong>Opción aceptada:</strong>{' '}
+            {offer.modalidadAceptada === 'dinero' ? 'Monto ofrecido' : 'Trueque ofrecido'}
+          </p>
+        )}
       </div>
     );
   }
@@ -74,6 +84,9 @@ export default function OffersPage() {
   function renderOffer(offer, received) {
     const product = offer.producto;
     const participant = received ? offer.remitente : offer.publicante;
+    const offersMoney = offer.monto !== null && offer.monto !== undefined;
+    const offersTrade = Boolean(offer.trueque);
+    const hasTwoOptions = offersMoney && offersTrade;
     return (
       <article className="card shadow-sm offer-card" key={offer._id}>
         <div className="card-body">
@@ -81,7 +94,14 @@ export default function OffersPage() {
             <div>
               <h3 className="h5 mb-1">
                 {product
-                  ? <Link to={`/productos/${product._id}`}>{product.nombre}</Link>
+                  ? (
+                    <Link
+                      to={`/productos/${product._id}`}
+                      state={{ returnTo: '/mis-ofertas' }}
+                    >
+                      {product.nombre}
+                    </Link>
+                  )
                   : 'Publicación eliminada'}
               </h3>
               <p className="text-muted mb-0">
@@ -102,22 +122,43 @@ export default function OffersPage() {
             Enviada el {new Date(offer.createdAt).toLocaleDateString('es-CL')}
           </small>
           {received && offer.estado === 'pendiente' && (
-            <div className="d-flex gap-2 mt-3">
-              <button
-                className="btn btn-success"
-                type="button"
-                disabled={busyId === offer._id}
-                onClick={() => respond(offer._id, 'aceptada')}
-              >
-                {busyId === offer._id ? 'Guardando…' : 'Aceptar'}
-              </button>
+            <div className="d-flex flex-wrap gap-2 mt-3">
+              {hasTwoOptions ? (
+                <>
+                  <button
+                    className="btn btn-success"
+                    type="button"
+                    disabled={busyId === offer._id}
+                    onClick={() => respond(offer._id, 'aceptada', 'dinero')}
+                  >
+                    {busyId === offer._id ? 'Guardando…' : 'Aceptar monto'}
+                  </button>
+                  <button
+                    className="btn btn-success"
+                    type="button"
+                    disabled={busyId === offer._id}
+                    onClick={() => respond(offer._id, 'aceptada', 'trueque')}
+                  >
+                    {busyId === offer._id ? 'Guardando…' : 'Aceptar trueque'}
+                  </button>
+                </>
+              ) : (
+                <button
+                  className="btn btn-success"
+                  type="button"
+                  disabled={busyId === offer._id}
+                  onClick={() => respond(offer._id, 'aceptada')}
+                >
+                  {busyId === offer._id ? 'Guardando…' : 'Aceptar oferta'}
+                </button>
+              )}
               <button
                 className="btn btn-outline-danger"
                 type="button"
                 disabled={busyId === offer._id}
                 onClick={() => respond(offer._id, 'rechazada')}
               >
-                Rechazar
+                Rechazar oferta
               </button>
             </div>
           )}

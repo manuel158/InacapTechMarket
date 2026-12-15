@@ -98,10 +98,33 @@ async function obtenerMisOfertas(req, res) {
     }
 }
 
+async function obtenerContadoresNotificacion(req, res) {
+    try {
+        const filtro = {
+            publicante: req.usuario._id,
+            estado: 'pendiente'
+        };
+        const [pendingOffersCount, publicacionesConOferta] = await Promise.all([
+            Oferta.countDocuments(filtro),
+            Oferta.distinct('producto', filtro)
+        ]);
+
+        return res.json({
+            pendingOffersCount,
+            pendingPublicationsCount: publicacionesConOferta.length
+        });
+    } catch (error) {
+        console.error('Error al contar ofertas pendientes:', error);
+        return res.status(500).json({
+            mensaje: 'No se pudieron cargar las notificaciones de ofertas'
+        });
+    }
+}
+
 async function responderOferta(req, res) {
     try {
         const { id } = req.params;
-        const { respuesta } = req.body || {};
+        const { respuesta, modalidadAceptada: modalidadSolicitada } = req.body || {};
         if (!mongoose.isValidObjectId(id)) {
             return res.status(400).json({ mensaje: 'La oferta no es válida' });
         }
@@ -117,9 +140,37 @@ async function responderOferta(req, res) {
             return res.status(409).json({ mensaje: 'Esta oferta ya fue respondida' });
         }
 
+        let modalidadAceptada = null;
+        if (respuesta === 'aceptada') {
+            const ofreceDinero = oferta.monto !== null && oferta.monto !== undefined;
+            const ofreceTrueque = Boolean(oferta.trueque?.trim());
+            const modalidades = [
+                ...(ofreceDinero ? ['dinero'] : []),
+                ...(ofreceTrueque ? ['trueque'] : [])
+            ];
+            if (!modalidades.length) {
+                return res.status(409).json({ mensaje: 'La oferta no contiene una opción válida' });
+            }
+            if (
+                (modalidades.length > 1 && !modalidades.includes(modalidadSolicitada)) ||
+                (modalidadSolicitada && !modalidades.includes(modalidadSolicitada))
+            ) {
+                return res.status(400).json({
+                    mensaje: 'Selecciona si aceptas el dinero o el trueque ofrecido'
+                });
+            }
+            modalidadAceptada = modalidadSolicitada || modalidades[0];
+        }
+
         const actualizada = await Oferta.findOneAndUpdate(
             { _id: id, publicante: req.usuario._id, estado: 'pendiente' },
-            { $set: { estado: respuesta, respondidaEn: new Date() } },
+            {
+                $set: {
+                    estado: respuesta,
+                    modalidadAceptada,
+                    respondidaEn: new Date()
+                }
+            },
             { new: true }
         );
         if (!actualizada) {
@@ -144,5 +195,6 @@ async function responderOferta(req, res) {
 module.exports = {
     crearOferta,
     obtenerMisOfertas,
+    obtenerContadoresNotificacion,
     responderOferta
 };

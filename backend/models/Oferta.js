@@ -32,6 +32,11 @@ const ofertaSchema = new mongoose.Schema({
         enum: ['pendiente', 'aceptada', 'rechazada'],
         default: 'pendiente'
     },
+    modalidadAceptada: {
+        type: String,
+        enum: ['dinero', 'trueque', null],
+        default: null
+    },
     respondidaEn: {
         type: Date,
         default: null

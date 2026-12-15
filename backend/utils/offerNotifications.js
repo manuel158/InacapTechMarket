@@ -54,6 +54,11 @@ async function notificarRespuestaOferta(oferta) {
             process.env.FRONTEND_URL || 'https://inacaptechmarket.onrender.com'
         ).replace(/\/+$/, '');
         const respuesta = oferta.estado === 'aceptada' ? 'aceptada' : 'rechazada';
+        const modalidad = oferta.modalidadAceptada === 'dinero'
+            ? 'Se aceptó el monto ofrecido.'
+            : oferta.modalidadAceptada === 'trueque'
+                ? 'Se aceptó el trueque ofrecido.'
+                : '';
 
         await enviarCorreo({
             toEmail: remitente.correo,
@@ -62,8 +67,9 @@ async function notificarRespuestaOferta(oferta) {
             message: [
                 `Hola${remitente.nombre ? ` ${remitente.nombre}` : ''}:`,
                 `Tu oferta por "${oferta.nombreProducto}" fue ${respuesta} por ${publicante?.nombre || 'el publicante'}.`,
+                modalidad,
                 `Revisa tus ofertas aquí: ${frontendUrl}/#/mis-ofertas`
-            ].join('\n\n')
+            ].filter(Boolean).join('\n\n')
         });
     } catch (error) {
         console.error(
