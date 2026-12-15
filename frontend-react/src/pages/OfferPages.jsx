@@ -15,6 +15,7 @@ function offerStateLabel(state) {
 export default function OffersPage() {
   const { user } = useAuth();
   const [offers, setOffers] = useState([]);
+  const [newResponseIds, setNewResponseIds] = useState(() => new Set());
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
@@ -23,7 +24,18 @@ export default function OffersPage() {
     setError('');
     try {
       const data = await apiRequest('/api/ofertas');
+      if (!Array.isArray(data)) {
+        throw new Error('La respuesta no contiene una lista de ofertas.');
+      }
+      const newIds = data
+        .filter(offer => offer.respuestaNotificadaEn && !offer.respuestaVistaPorRemitenteEn)
+        .map(offer => offer._id);
+      if (newIds.length) {
+        setNewResponseIds(current => new Set([...current, ...newIds]));
+      }
       setOffers(data);
+      await apiRequest('/api/ofertas/notificaciones/leidas', { method: 'PATCH' });
+      window.dispatchEvent(new Event('offers:updated'));
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -32,7 +44,19 @@ export default function OffersPage() {
   }
 
   useEffect(() => {
+    function refreshWhenVisible() {
+      if (document.visibilityState === 'visible') loadOffers();
+    }
+
     loadOffers();
+    const timer = window.setInterval(refreshWhenVisible, 30000);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    window.addEventListener('focus', refreshWhenVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+      window.removeEventListener('focus', refreshWhenVisible);
+    };
   }, []);
 
   const receivedOffers = offers.filter(offer =>
@@ -54,7 +78,6 @@ export default function OffersPage() {
         })
       });
       await loadOffers();
-      window.dispatchEvent(new Event('offers:updated'));
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -87,6 +110,9 @@ export default function OffersPage() {
     const offersMoney = offer.monto !== null && offer.monto !== undefined;
     const offersTrade = Boolean(offer.trueque);
     const hasTwoOptions = offersMoney && offersTrade;
+    const hasUnreadResponse = !received &&
+      ((offer.respuestaNotificadaEn && !offer.respuestaVistaPorRemitenteEn) ||
+        newResponseIds.has(offer._id));
     return (
       <article className="card shadow-sm offer-card" key={offer._id}>
         <div className="card-body">
@@ -117,6 +143,20 @@ export default function OffersPage() {
               {offerStateLabel(offer.estado)}
             </span>
           </div>
+          {hasUnreadResponse && (
+            <p
+              className={`alert ${offer.estado === 'rechazada' ? 'alert-warning' : 'alert-success'} py-2`}
+              role="status"
+            >
+              {offer.estado === 'rechazada'
+                ? 'El publicante rechazó tu oferta.'
+                : offer.modalidadAceptada === 'dinero'
+                  ? 'El publicante aceptó el monto que ofreciste.'
+                  : offer.modalidadAceptada === 'trueque'
+                    ? 'El publicante aceptó el producto que ofreciste.'
+                    : 'El publicante aceptó tu oferta.'}
+            </p>
+          )}
           {offerDetails(offer)}
           <small className="text-muted">
             Enviada el {new Date(offer.createdAt).toLocaleDateString('es-CL')}

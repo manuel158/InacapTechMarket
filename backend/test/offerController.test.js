@@ -59,6 +59,14 @@ const ofertaMock = {
         return respuestaActualizada;
     },
     async countDocuments(filtro) {
+        if (filtro.remitente) {
+            assert.deepEqual(filtro, {
+                remitente: publicanteId,
+                respuestaNotificadaEn: { $ne: null },
+                respuestaVistaPorRemitenteEn: null
+            });
+            return 3;
+        }
         assert.deepEqual(filtro, {
             publicante: publicanteId,
             estado: 'pendiente'
@@ -72,6 +80,15 @@ const ofertaMock = {
             estado: 'pendiente'
         });
         return ['producto-1'];
+    },
+    async updateMany(filtro, cambios) {
+        assert.deepEqual(filtro, {
+            remitente: remitenteId,
+            respuestaNotificadaEn: { $ne: null },
+            respuestaVistaPorRemitenteEn: null
+        });
+        assert.ok(cambios.$set.respuestaVistaPorRemitenteEn instanceof Date);
+        return { modifiedCount: 3 };
     }
 };
 const productoMock = {
@@ -106,6 +123,7 @@ reemplazarModulo('../utils/offerNotifications', notificacionesMock);
 const {
     crearOferta,
     obtenerContadoresNotificacion,
+    marcarNotificacionesComoLeidas,
     responderOferta
 } = require('../controllers/offerController');
 
@@ -169,6 +187,8 @@ test('solo el publicante puede responder una oferta pendiente y elegir una opci�
     assert.equal(response.statusCode, 200);
     assert.equal(respuestaActualizada.estado, 'aceptada');
     assert.equal(respuestaActualizada.modalidadAceptada, 'dinero');
+    assert.ok(respuestaActualizada.respuestaNotificadaEn instanceof Date);
+    assert.equal(respuestaActualizada.respuestaVistaPorRemitenteEn, null);
     assert.equal(llamadasNotificacion[0][0], 'respuesta');
 });
 
@@ -202,6 +222,25 @@ test('acepta automáticamente la única modalidad de una oferta simple', async (
     assert.equal(respuestaActualizada.modalidadAceptada, 'trueque');
 });
 
+test('registra una notificación cuando el publicante rechaza una oferta', async () => {
+    const response = crearResponse();
+    ofertaActual = ofertaPendiente;
+    respuestaActualizada = null;
+    llamadasNotificacion.length = 0;
+
+    await responderOferta({
+        params: { id: ofertaId },
+        body: { respuesta: 'rechazada' },
+        usuario: { _id: publicanteId }
+    }, response);
+
+    assert.equal(response.statusCode, 200);
+    assert.equal(respuestaActualizada.estado, 'rechazada');
+    assert.ok(respuestaActualizada.respuestaNotificadaEn instanceof Date);
+    assert.equal(respuestaActualizada.modalidadAceptada, null);
+    assert.equal(llamadasNotificacion[0][0], 'respuesta');
+});
+
 test('devuelve los contadores de ofertas y publicaciones con ofertas pendientes', async () => {
     const response = crearResponse();
 
@@ -211,8 +250,19 @@ test('devuelve los contadores de ofertas y publicaciones con ofertas pendientes'
 
     assert.deepEqual(response.body, {
         pendingOffersCount: 2,
-        pendingPublicationsCount: 1
+        pendingPublicationsCount: 1,
+        unreadResponsesCount: 3
     });
+});
+
+test('marca como leídas las respuestas de ofertas recibidas por el remitente', async () => {
+    const response = crearResponse();
+
+    await marcarNotificacionesComoLeidas({
+        usuario: { _id: remitenteId }
+    }, response);
+
+    assert.deepEqual(response.body, { updatedCount: 3 });
 });
 
 test('no permite que quien envió la oferta la responda como publicante', async () => {

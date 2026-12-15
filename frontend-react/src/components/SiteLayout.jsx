@@ -37,13 +37,15 @@ function ProfileMenu({
   name,
   pathname,
   pendingOffersCount,
-  pendingPublicationsCount
+  pendingPublicationsCount,
+  unreadResponsesCount
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
   const triggerRef = useRef(null);
   const firstName = name.trim().split(/\s+/)[0] || name;
   const isActive = ['/perfil', '/mis-ofertas', '/mis-publicaciones'].includes(pathname);
+  const profileNotificationsCount = pendingOffersCount + unreadResponsesCount;
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -80,12 +82,12 @@ function ProfileMenu({
         type="button"
       >
         <span>Perfil, {firstName}</span>
-        {pendingOffersCount > 0 && (
+        {profileNotificationsCount > 0 && (
           <span
             className="badge rounded-pill bg-danger"
-            aria-label={`${pendingOffersCount} ofertas pendientes`}
+            aria-label={`${profileNotificationsCount} notificaciones de ofertas`}
           >
-            {pendingOffersCount > 99 ? '99+' : pendingOffersCount}
+            {profileNotificationsCount > 99 ? '99+' : profileNotificationsCount}
           </span>
         )}
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -107,9 +109,9 @@ function ProfileMenu({
             to="/mis-ofertas"
           >
             Mis ofertas
-            {pendingOffersCount > 0 && (
+            {profileNotificationsCount > 0 && (
               <span className="badge rounded-pill bg-danger">
-                {pendingOffersCount > 99 ? '99+' : pendingOffersCount}
+                {profileNotificationsCount > 99 ? '99+' : profileNotificationsCount}
               </span>
             )}
           </NavLink>
@@ -254,6 +256,7 @@ export function SiteLayout({ children }) {
   const [unreadError, setUnreadError] = useState('');
   const [pendingOffersCount, setPendingOffersCount] = useState(0);
   const [pendingPublicationsCount, setPendingPublicationsCount] = useState(0);
+  const [unreadResponsesCount, setUnreadResponsesCount] = useState(0);
   const [offerNotificationsError, setOfferNotificationsError] = useState('');
   const [pendingReviewCount, setPendingReviewCount] = useState(0);
   const [pendingReviewError, setPendingReviewError] = useState('');
@@ -319,6 +322,7 @@ export function SiteLayout({ children }) {
     if (!user) {
       setPendingOffersCount(0);
       setPendingPublicationsCount(0);
+      setUnreadResponsesCount(0);
       setOfferNotificationsError('');
       return undefined;
     }
@@ -336,13 +340,16 @@ export function SiteLayout({ children }) {
           !Number.isInteger(data.pendingOffersCount) ||
           data.pendingOffersCount < 0 ||
           !Number.isInteger(data.pendingPublicationsCount) ||
-          data.pendingPublicationsCount < 0
+          data.pendingPublicationsCount < 0 ||
+          !Number.isInteger(data.unreadResponsesCount) ||
+          data.unreadResponsesCount < 0
         ) {
-          throw new Error('El contador de ofertas pendientes no es válido.');
+          throw new Error('Los contadores de notificaciones no son válidos.');
         }
         if (active) {
           setPendingOffersCount(data.pendingOffersCount);
           setPendingPublicationsCount(data.pendingPublicationsCount);
+          setUnreadResponsesCount(data.unreadResponsesCount);
           setOfferNotificationsError('');
         }
       } catch (error) {
@@ -516,6 +523,7 @@ export function SiteLayout({ children }) {
                     pathname={pathname}
                     pendingOffersCount={pendingOffersCount}
                     pendingPublicationsCount={pendingPublicationsCount}
+                    unreadResponsesCount={unreadResponsesCount}
                   />
                   <button className="btn btn-light" onClick={handleSignOut} disabled={signingOut}>
                     {signingOut ? 'Cerrando…' : 'Cerrar sesión'}

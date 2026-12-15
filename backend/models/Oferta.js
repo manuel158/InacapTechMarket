@@ -37,6 +37,14 @@ const ofertaSchema = new mongoose.Schema({
         enum: ['dinero', 'trueque', null],
         default: null
     },
+    respuestaNotificadaEn: {
+        type: Date,
+        default: null
+    },
+    respuestaVistaPorRemitenteEn: {
+        type: Date,
+        default: null
+    },
     respondidaEn: {
         type: Date,
         default: null

@@ -104,19 +104,49 @@ async function obtenerContadoresNotificacion(req, res) {
             publicante: req.usuario._id,
             estado: 'pendiente'
         };
-        const [pendingOffersCount, publicacionesConOferta] = await Promise.all([
+        const filtroRespuestasNoLeidas = {
+            remitente: req.usuario._id,
+            respuestaNotificadaEn: { $ne: null },
+            respuestaVistaPorRemitenteEn: null
+        };
+        const [
+            pendingOffersCount,
+            publicacionesConOferta,
+            unreadResponsesCount
+        ] = await Promise.all([
             Oferta.countDocuments(filtro),
-            Oferta.distinct('producto', filtro)
+            Oferta.distinct('producto', filtro),
+            Oferta.countDocuments(filtroRespuestasNoLeidas)
         ]);
 
         return res.json({
             pendingOffersCount,
-            pendingPublicationsCount: publicacionesConOferta.length
+            pendingPublicationsCount: publicacionesConOferta.length,
+            unreadResponsesCount
         });
     } catch (error) {
         console.error('Error al contar ofertas pendientes:', error);
         return res.status(500).json({
             mensaje: 'No se pudieron cargar las notificaciones de ofertas'
+        });
+    }
+}
+
+async function marcarNotificacionesComoLeidas(req, res) {
+    try {
+        const resultado = await Oferta.updateMany({
+            remitente: req.usuario._id,
+            respuestaNotificadaEn: { $ne: null },
+            respuestaVistaPorRemitenteEn: null
+        }, {
+            $set: { respuestaVistaPorRemitenteEn: new Date() }
+        });
+
+        return res.json({ updatedCount: resultado.modifiedCount });
+    } catch (error) {
+        console.error('Error al marcar notificaciones de ofertas como leídas:', error);
+        return res.status(500).json({
+            mensaje: 'No se pudieron marcar las notificaciones como leídas'
         });
     }
 }
@@ -162,13 +192,16 @@ async function responderOferta(req, res) {
             modalidadAceptada = modalidadSolicitada || modalidades[0];
         }
 
+        const respondidaEn = new Date();
         const actualizada = await Oferta.findOneAndUpdate(
             { _id: id, publicante: req.usuario._id, estado: 'pendiente' },
             {
                 $set: {
                     estado: respuesta,
                     modalidadAceptada,
-                    respondidaEn: new Date()
+                    respondidaEn,
+                    respuestaNotificadaEn: respondidaEn,
+                    respuestaVistaPorRemitenteEn: null
                 }
             },
             { new: true }
@@ -196,5 +229,6 @@ module.exports = {
     crearOferta,
     obtenerMisOfertas,
     obtenerContadoresNotificacion,
+    marcarNotificacionesComoLeidas,
     responderOferta
 };
