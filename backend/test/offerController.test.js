@@ -8,6 +8,8 @@ const publicanteId = 'dddddddddddddddddddddddd';
 const publicacion = {
     _id: publicacionId,
     nombre: 'Notebook',
+    categoria: 'Trueques',
+    subcategoria: 'Notebooks',
     usuario: { toString: () => publicanteId },
     estado: 'aprobada',
     etiquetaInactividad: '',
@@ -72,14 +74,6 @@ const ofertaMock = {
             estado: 'pendiente'
         });
         return 2;
-    },
-    async distinct(campo, filtro) {
-        assert.equal(campo, 'producto');
-        assert.deepEqual(filtro, {
-            publicante: publicanteId,
-            estado: 'pendiente'
-        });
-        return ['producto-1'];
     },
     async updateMany(filtro, cambios) {
         assert.deepEqual(filtro, {
@@ -172,6 +166,52 @@ test('rechaza una oferta sin monto ni propuesta de trueque', async () => {
     assert.match(response.body.mensaje, /monto válido o describe el trueque/);
 });
 
+test('permite solo ofertas de dinero para servicios y bloquea categorías no negociables', async () => {
+    publicacion.categoria = 'Servicios Estudiantiles';
+    publicacion.subcategoria = 'Tutorías';
+
+    const truequeResponse = crearResponse();
+    await crearOferta({
+        params: { publicacionId },
+        body: { monto: '', trueque: 'Unos audífonos' },
+        usuario: { _id: remitenteId }
+    }, truequeResponse);
+    assert.equal(truequeResponse.statusCode, 400);
+    assert.match(truequeResponse.body.mensaje, /no admite ofertas de trueque/);
+
+    const moneyResponse = crearResponse();
+    await crearOferta({
+        params: { publicacionId },
+        body: { monto: '15000', trueque: '' },
+        usuario: { _id: remitenteId }
+    }, moneyResponse);
+    assert.equal(moneyResponse.statusCode, 201);
+
+    publicacion.subcategoria = 'Difusión de emprendimientos';
+    const promotionResponse = crearResponse();
+    await crearOferta({
+        params: { publicacionId },
+        body: { monto: '15000', trueque: '' },
+        usuario: { _id: remitenteId }
+    }, promotionResponse);
+    assert.equal(promotionResponse.statusCode, 400);
+    assert.match(promotionResponse.body.mensaje, /no admite ofertas/);
+
+    publicacion.categoria = 'Todo mascotas';
+    publicacion.subcategoria = 'Mascotas en adopción';
+    const blockedResponse = crearResponse();
+    await crearOferta({
+        params: { publicacionId },
+        body: { monto: '15000', trueque: '' },
+        usuario: { _id: remitenteId }
+    }, blockedResponse);
+    assert.equal(blockedResponse.statusCode, 400);
+    assert.match(blockedResponse.body.mensaje, /no admite ofertas/);
+
+    publicacion.categoria = 'Trueques';
+    publicacion.subcategoria = 'Notebooks';
+});
+
 test('solo el publicante puede responder una oferta pendiente y elegir una opción', async () => {
     const response = crearResponse();
     llamadasNotificacion.length = 0;
@@ -241,7 +281,7 @@ test('registra una notificación cuando el publicante rechaza una oferta', async
     assert.equal(llamadasNotificacion[0][0], 'respuesta');
 });
 
-test('devuelve los contadores de ofertas y publicaciones con ofertas pendientes', async () => {
+test('devuelve los contadores de ofertas pendientes y respuestas sin leer', async () => {
     const response = crearResponse();
 
     await obtenerContadoresNotificacion({
@@ -250,7 +290,6 @@ test('devuelve los contadores de ofertas y publicaciones con ofertas pendientes'
 
     assert.deepEqual(response.body, {
         pendingOffersCount: 2,
-        pendingPublicationsCount: 1,
         unreadResponsesCount: 3
     });
 });

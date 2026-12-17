@@ -2,6 +2,8 @@ const mongoose = require('mongoose');
 const Oferta = require('../models/Oferta');
 const Producto = require('../models/Producto');
 const Usuario = require('../models/Usuario');
+const categorias = require('../../shared/categories.json');
+const offerOptions = require('../../shared/offerOptions.json');
 const {
     notificarNuevaOferta,
     notificarRespuestaOferta
@@ -10,6 +12,23 @@ const {
 function publicacionDisponible(producto) {
     return (!producto.estado || producto.estado === 'aprobada') &&
         !producto.etiquetaInactividad;
+}
+
+function opcionesOferta(producto) {
+    let categoria = producto.categoria;
+    if (
+        ['Material Académico', 'Tecnología'].includes(categoria) ||
+        categorias.Trueques.includes(categoria)
+    ) {
+        categoria = 'Trueques';
+    } else if (categoria === 'Vivienda') {
+        categoria = 'Vivienda y arriendo de cabañas';
+    }
+
+    const opcionesCategoria = offerOptions[categoria];
+    return opcionesCategoria?.[producto.subcategoria] ??
+        opcionesCategoria?.default ??
+        [];
 }
 
 async function crearOferta(req, res) {
@@ -25,6 +44,13 @@ async function crearOferta(req, res) {
         }
         if (producto.usuario.toString() === req.usuario._id.toString()) {
             return res.status(400).json({ mensaje: 'No puedes hacer una oferta en tu propia publicación' });
+        }
+
+        const opcionesPermitidas = opcionesOferta(producto);
+        if (!opcionesPermitidas.length) {
+            return res.status(400).json({
+                mensaje: 'Esta publicación no admite ofertas'
+            });
         }
 
         const publicanteActivo = await Usuario.exists({
@@ -43,6 +69,17 @@ async function crearOferta(req, res) {
         const trueque = typeof cuerpo.trueque === 'string'
             ? cuerpo.trueque.trim()
             : '';
+
+        if (!montoVacio && !opcionesPermitidas.includes('dinero')) {
+            return res.status(400).json({
+                mensaje: 'Esta publicación no admite ofertas de dinero'
+            });
+        }
+        if (trueque && !opcionesPermitidas.includes('trueque')) {
+            return res.status(400).json({
+                mensaje: 'Esta publicación no admite ofertas de trueque'
+            });
+        }
 
         if (
             (!montoVacio && (!Number.isFinite(monto) || monto < 1)) ||
@@ -109,19 +146,13 @@ async function obtenerContadoresNotificacion(req, res) {
             respuestaNotificadaEn: { $ne: null },
             respuestaVistaPorRemitenteEn: null
         };
-        const [
-            pendingOffersCount,
-            publicacionesConOferta,
-            unreadResponsesCount
-        ] = await Promise.all([
+        const [pendingOffersCount, unreadResponsesCount] = await Promise.all([
             Oferta.countDocuments(filtro),
-            Oferta.distinct('producto', filtro),
             Oferta.countDocuments(filtroRespuestasNoLeidas)
         ]);
 
         return res.json({
             pendingOffersCount,
-            pendingPublicationsCount: publicacionesConOferta.length,
             unreadResponsesCount
         });
     } catch (error) {

@@ -1,4 +1,5 @@
 import categories from '../../../shared/categories.json';
+import offerOptions from '../../../shared/offerOptions.json';
 import publicationStatusOptions from '../../../shared/publicationStatusOptions.json';
 
 const legacyCategories = {
@@ -103,6 +104,12 @@ export function getProductCategory(product) {
     categoria: product.categoria,
     subcategoria: product.subcategoria || ''
   };
+}
+
+export function getOfferOptions(category, subcategory) {
+  const normalized = getProductCategory({ categoria: category, subcategoria: subcategory });
+  const categoryOptions = offerOptions[normalized.categoria];
+  return categoryOptions?.[normalized.subcategoria] ?? categoryOptions?.default ?? [];
 }
 
 export function getPublicationStatusOptions(category, subcategory) {

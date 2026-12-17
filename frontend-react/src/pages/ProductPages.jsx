@@ -7,6 +7,7 @@ import {
   categoryNames,
   categorySubcategories,
   getCategoryDetails,
+  getOfferOptions,
   getPublicationStatusOptions,
   getProductCategory
 } from '../utils/categories.js';
@@ -456,9 +457,13 @@ export function ProductDetailPage() {
   const canContact = product &&
     !product.etiquetaInactividad &&
     (product.estado === 'aprobada' || product.estado === undefined);
-  const showContactActions = Boolean(!fromAdmin && user && !isOwner && canContact);
   const images = product ? productImages(product) : [];
   const productCategory = product ? getProductCategory(product) : null;
+  const offerOptions = product
+    ? getOfferOptions(productCategory.categoria, productCategory.subcategoria)
+    : [];
+  const canSendOffer = canContact && offerOptions.length > 0;
+  const showContactActions = Boolean(!fromAdmin && user && !isOwner && canContact);
   const productDetails = product
     ? getCategoryDetails(productCategory.categoria, productCategory.subcategoria)
     : null;
@@ -483,16 +488,18 @@ export function ProductDetailPage() {
     event.preventDefault();
     setOfferError('');
     setOfferSuccess('');
-    if (!offerAmount && !offerTrade.trim()) {
-      setOfferError('Indica un monto, un trueque o ambas cosas.');
+    const offersMoney = offerOptions.includes('dinero') && Boolean(offerAmount);
+    const offersTrade = offerOptions.includes('trueque') && Boolean(offerTrade.trim());
+    if (!offersMoney && !offersTrade) {
+      setOfferError('Completa una de las opciones disponibles para esta publicación.');
       return;
     }
 
     setOfferBusy(true);
     try {
       await apiPost(`/api/ofertas/publicacion/${encodeURIComponent(id)}`, {
-        monto: offerAmount || null,
-        trueque: offerTrade
+        monto: offersMoney ? offerAmount : null,
+        trueque: offersTrade ? offerTrade : ''
       });
       setOfferSuccess('Oferta enviada. Podrás revisar la respuesta en Mis ofertas.');
       setOfferAmount('');
@@ -679,18 +686,20 @@ export function ProductDetailPage() {
                     )}
                     {showContactActions && (
                       <div className="product-contact-actions">
-                        <button
-                          ref={offerTriggerRef}
-                          className="btn btn-outline-primary"
-                          type="button"
-                          onClick={() => {
-                            setOfferOpen(true);
-                            setOfferError('');
-                            setOfferSuccess('');
-                          }}
-                        >
-                          Enviar oferta
-                        </button>
+                        {canSendOffer && (
+                          <button
+                            ref={offerTriggerRef}
+                            className="btn btn-outline-primary"
+                            type="button"
+                            onClick={() => {
+                              setOfferOpen(true);
+                              setOfferError('');
+                              setOfferSuccess('');
+                            }}
+                          >
+                            Enviar oferta
+                          </button>
+                        )}
                         <button
                           className="btn btn-primary"
                           type="button"
@@ -710,7 +719,9 @@ export function ProductDetailPage() {
                         to="/login"
                         state={{ from: { pathname: `/productos/${product._id}` } }}
                       >
-                        Inicia sesión para enviar un mensaje o una oferta
+                        {canSendOffer
+                          ? 'Inicia sesión para enviar un mensaje o una oferta'
+                          : 'Inicia sesión para enviar un mensaje'}
                       </Link>
                     )}
                     {fromAdmin && (
@@ -754,7 +765,7 @@ export function ProductDetailPage() {
               </div>
             </div>
             </div>
-            {offerOpen && (
+            {offerOpen && canSendOffer && (
               <div
                 className="offer-dialog-backdrop"
                 onClick={event => {
@@ -773,35 +784,41 @@ export function ProductDetailPage() {
                   <p className="text-muted">Por: {product.nombre}</p>
                   <Feedback error={offerError} />
                   <form className="d-grid gap-3" onSubmit={submitOffer}>
-                    <div>
-                      <label className="form-label" htmlFor="offer-amount">
-                        Monto que ofreces (opcional)
-                      </label>
-                      <input
-                        className="form-control"
-                        id="offer-amount"
-                        type="number"
-                        min="1"
-                        step="1"
-                        value={offerAmount}
-                        onChange={event => setOfferAmount(event.target.value)}
-                      />
-                    </div>
-                    <div>
-                      <label className="form-label" htmlFor="offer-trade">
-                        ¿Qué ofreces a cambio? (opcional)
-                      </label>
-                      <textarea
-                        className="form-control"
-                        id="offer-trade"
-                        rows="3"
-                        maxLength="500"
-                        value={offerTrade}
-                        onChange={event => setOfferTrade(event.target.value)}
-                      />
-                    </div>
+                    {offerOptions.includes('dinero') && (
+                      <div>
+                        <label className="form-label" htmlFor="offer-amount">
+                          Monto que ofreces (opcional)
+                        </label>
+                        <input
+                          className="form-control"
+                          id="offer-amount"
+                          type="number"
+                          min="1"
+                          step="1"
+                          value={offerAmount}
+                          onChange={event => setOfferAmount(event.target.value)}
+                        />
+                      </div>
+                    )}
+                    {offerOptions.includes('trueque') && (
+                      <div>
+                        <label className="form-label" htmlFor="offer-trade">
+                          ¿Qué ofreces a cambio? (opcional)
+                        </label>
+                        <textarea
+                          className="form-control"
+                          id="offer-trade"
+                          rows="3"
+                          maxLength="500"
+                          value={offerTrade}
+                          onChange={event => setOfferTrade(event.target.value)}
+                        />
+                      </div>
+                    )}
                     <small className="text-muted">
-                      Completa al menos una opción. También puedes ofrecer un monto y un trueque.
+                      {offerOptions.length > 1
+                        ? 'Completa al menos una opción. También puedes ofrecer un monto y un trueque.'
+                        : 'Indica el monto que ofreces por esta publicación.'}
                     </small>
                     <div className="offer-dialog-actions">
                       <button className="btn btn-primary" type="submit" disabled={offerBusy}>

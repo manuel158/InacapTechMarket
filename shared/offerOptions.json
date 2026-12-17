@@ -1,0 +1,17 @@
+{
+  "Trueques": {
+    "default": ["dinero", "trueque"]
+  },
+  "Vivienda y arriendo de cabañas": {
+    "default": ["dinero"]
+  },
+  "Juegos": {
+    "default": ["dinero", "trueque"]
+  },
+  "Servicios Estudiantiles": {
+    "Tutorías": ["dinero"],
+    "Clases particulares": ["dinero"],
+    "Paseador de perros": ["dinero"],
+    "otros": ["dinero"]
+  }
+}

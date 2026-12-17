@@ -37,7 +37,6 @@ function ProfileMenu({
   name,
   pathname,
   pendingOffersCount,
-  pendingPublicationsCount,
   unreadResponsesCount
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -121,11 +120,6 @@ function ProfileMenu({
             to="/mis-publicaciones"
           >
             Mis publicaciones
-            {pendingPublicationsCount > 0 && (
-              <span className="badge rounded-pill bg-danger">
-                {pendingPublicationsCount > 99 ? '99+' : pendingPublicationsCount}
-              </span>
-            )}
           </NavLink>
         </div>
       )}
@@ -255,7 +249,6 @@ export function SiteLayout({ children }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [unreadError, setUnreadError] = useState('');
   const [pendingOffersCount, setPendingOffersCount] = useState(0);
-  const [pendingPublicationsCount, setPendingPublicationsCount] = useState(0);
   const [unreadResponsesCount, setUnreadResponsesCount] = useState(0);
   const [offerNotificationsError, setOfferNotificationsError] = useState('');
   const [pendingReviewCount, setPendingReviewCount] = useState(0);
@@ -321,7 +314,6 @@ export function SiteLayout({ children }) {
   useEffect(() => {
     if (!user) {
       setPendingOffersCount(0);
-      setPendingPublicationsCount(0);
       setUnreadResponsesCount(0);
       setOfferNotificationsError('');
       return undefined;
@@ -339,8 +331,6 @@ export function SiteLayout({ children }) {
         if (
           !Number.isInteger(data.pendingOffersCount) ||
           data.pendingOffersCount < 0 ||
-          !Number.isInteger(data.pendingPublicationsCount) ||
-          data.pendingPublicationsCount < 0 ||
           !Number.isInteger(data.unreadResponsesCount) ||
           data.unreadResponsesCount < 0
         ) {
@@ -348,7 +338,6 @@ export function SiteLayout({ children }) {
         }
         if (active) {
           setPendingOffersCount(data.pendingOffersCount);
-          setPendingPublicationsCount(data.pendingPublicationsCount);
           setUnreadResponsesCount(data.unreadResponsesCount);
           setOfferNotificationsError('');
         }
@@ -522,7 +511,6 @@ export function SiteLayout({ children }) {
                     name={user.nombre}
                     pathname={pathname}
                     pendingOffersCount={pendingOffersCount}
-                    pendingPublicationsCount={pendingPublicationsCount}
                     unreadResponsesCount={unreadResponsesCount}
                   />
                   <button className="btn btn-light" onClick={handleSignOut} disabled={signingOut}>
