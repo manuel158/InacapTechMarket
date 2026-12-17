@@ -414,6 +414,7 @@ export default function AdminPage() {
   const [report, setReport] = useState(null);
   const [publicationStatusFilter, setPublicationStatusFilter] = useState('todas');
   const [publicationCategoryFilter, setPublicationCategoryFilter] = useState('');
+  const [publicationUserFilter, setPublicationUserFilter] = useState('');
   const [userRoleFilter, setUserRoleFilter] = useState('todos');
   const [userStatusFilter, setUserStatusFilter] = useState('todos');
   const [userSearch, setUserSearch] = useState('');
@@ -572,6 +573,18 @@ export default function AdminPage() {
     label: category,
     hasPending: Boolean(pendingCategoryCounts[category])
   }));
+  const usersById = new Map(users.map(user => [String(user._id), user]));
+  const publicationUserIds = [...new Set(products.map(product =>
+    String(product.usuario?._id || product.usuario || '')
+  ).filter(Boolean))];
+  const publicationUserFilterOptions = publicationUserIds
+    .map(id => usersById.get(id))
+    .filter(user => user?.correo)
+    .sort((left, right) => left.correo.localeCompare(right.correo, 'es'))
+    .map(user => ({
+      value: String(user._id),
+      label: user.correo
+    }));
   const statusFilterOptions = [
     { value: 'todas', label: 'Cualquier estado' },
     ...publicationStatuses.map(status => ({
@@ -580,9 +593,17 @@ export default function AdminPage() {
       hasPending: status === 'pendiente' && pendingProducts.length > 0
     }))
   ];
-  const filteredProducts = publicationCategoryFilter
+  const hasPublicationFilters = Boolean(
+    publicationCategoryFilter ||
+    publicationUserFilter ||
+    publicationStatusFilter !== 'todas'
+  );
+  const filteredProducts = hasPublicationFilters
     ? products.filter(product =>
-      getProductCategory(product).categoria === publicationCategoryFilter &&
+      (!publicationCategoryFilter ||
+        getProductCategory(product).categoria === publicationCategoryFilter) &&
+      (!publicationUserFilter ||
+        String(product.usuario?._id || product.usuario || '') === publicationUserFilter) &&
       (publicationStatusFilter === 'todas' ||
         getPublicationStatus(product) === publicationStatusFilter)
     )
@@ -600,9 +621,9 @@ export default function AdminPage() {
     return matchesRole && matchesStatus && matchesSearch;
   });
   const adminCount = users.filter(user => user.rol === 'admin').length;
-  const hasPublicationFilters = publicationCategoryFilter || publicationStatusFilter !== 'todas';
   const clearPublicationFilters = () => {
     setPublicationCategoryFilter('');
+    setPublicationUserFilter('');
     setPublicationStatusFilter('todas');
   };
 
@@ -837,6 +858,23 @@ export default function AdminPage() {
                       <div>
                         <label
                           className="form-label mb-1"
+                          htmlFor="admin-publication-user-filter"
+                          id="admin-publication-user-filter-label"
+                        >
+                          Filtrar por usuario (correo)
+                        </label>
+                        <AdminFilterDropdown
+                          id="admin-publication-user-filter"
+                          options={publicationUserFilterOptions}
+                          placeholder="Cualquier usuario"
+                          value={publicationUserFilter}
+                          onChange={setPublicationUserFilter}
+                          onOpenChange={setPublicationFilterDropdownOpen}
+                        />
+                      </div>
+                      <div>
+                        <label
+                          className="form-label mb-1"
                           htmlFor="admin-publication-status-filter"
                           id="admin-publication-status-filter-label"
                         >
@@ -862,9 +900,9 @@ export default function AdminPage() {
                     </div>
                     <div className="d-flex align-items-center gap-2 flex-wrap mt-2">
                       <span className="small text-muted admin-product-filter-count">
-                        {publicationCategoryFilter
+                        {hasPublicationFilters
                           ? `${filteredProducts.length} ${filteredProducts.length === 1 ? 'publicación' : 'publicaciones'}`
-                          : 'Elige una categoría para ver sus publicaciones.'}
+                          : 'Elige una categoría, un usuario o un estado para ver sus publicaciones.'}
                       </span>
                     </div>
                   </div>
@@ -938,7 +976,7 @@ export default function AdminPage() {
                   </div>
                 ))}
                 {!products.length && <p className="mb-0">No hay publicaciones.</p>}
-                {products.length > 0 && publicationCategoryFilter && !filteredProducts.length && (
+                {products.length > 0 && hasPublicationFilters && !filteredProducts.length && (
                   <p className="mb-0">No hay publicaciones que coincidan con los filtros seleccionados.</p>
                 )}
               </div>
