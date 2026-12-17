@@ -60,6 +60,13 @@ body {
   -webkit-backdrop-filter: blur(14px);
 }
 
+@media (min-width: 768px) {
+  .navbar-inacap {
+    position: relative;
+    z-index: 1100;
+  }
+}
+
 .btn-primary {
   background: var(--color-principal) !important;
   border-color: var(--color-principal) !important;
